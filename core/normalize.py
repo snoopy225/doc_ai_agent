@@ -73,19 +73,27 @@ class UnmatchedItem(BaseModel):
     reason: str
 
 
+class IssueNote(BaseModel):
+    source_file: str
+    author: str | None
+    project: str | None                    # PM 보고서의 대상 프로젝트 (개인 보고는 None)
+    as_of: date
+    text: str
+
+
 class NormalizedResult(BaseModel):
     base_date: date
     tasks: dict[str, TaskProgress]
     submissions: list[Submission]
     unmatched: list[UnmatchedItem]
-    issues: list[dict]                     # {source_file, author, project, as_of, text}
+    issues: list["IssueNote"]
 
 
 def normalize(reports: list[ParsedReport], hr: HRData, base_date: date,
               priority: Priority = "personal") -> NormalizedResult:
     observations: dict[str, list[Observation]] = defaultdict(list)
     unmatched: list[UnmatchedItem] = []
-    issues: list[dict] = []
+    issues: list[IssueNote] = []
     valid_tasks = {t.task_id for t in hr.tasks}
 
     for r in reports:
@@ -105,8 +113,8 @@ def normalize(reports: list[ParsedReport], hr: HRData, base_date: date,
                 report_type=r.report_type, source_file=r.source_file, author=r.author,
                 confidence=it.confidence))
         for text in r.issues:
-            issues.append({"source_file": r.source_file, "author": r.author, "project": r.project,
-                           "as_of": r.period.end, "text": text})
+            issues.append(IssueNote(source_file=r.source_file, author=r.author, project=r.project,
+                                    as_of=r.period.end, text=text))
 
     tasks: dict[str, TaskProgress] = {}
     for t in hr.tasks:

@@ -53,14 +53,19 @@ bistelligence/
 ├─ config.yaml                  # 전역 설정 (아래 §3)
 ├─ requirements.txt
 ├─ .env.example                 # GEMINI_API_KEY= / OPENAI_API_KEY= / ANTHROPIC_API_KEY=
-├─ app.py                       # Streamlit 엔트리포인트
-├─ pages/                       # Streamlit 멀티페이지
-│  ├─ 1_개요.py
-│  ├─ 2_프로젝트_간트.py
-│  ├─ 3_인력_간트_포화도.py
-│  ├─ 4_보고서_분석.py
-│  ├─ 5_페르소나_인사이트.py
-│  └─ 6_데이터_업로드.py
+├─ app.py                       # Streamlit 엔트리포인트 (st.navigation, 사이드바: 기준일·모드·파이프라인 실행)
+├─ .streamlit/config.toml       # 라이트 테마
+├─ dashboard/
+│  ├─ style.py                  # 색(프로젝트=categorical 고정, 상태=status+아이콘, 포화도)·공통 레이아웃
+│  ├─ charts.py                 # Plotly 그림 생성 (순수 함수: bullet·간트·추이·히트맵·인력 간트)
+│  └─ common.py                 # 결과 로딩(캐시)·사이드바
+├─ views/                       # 페이지 (st.Page)
+│  ├─ overview.py               # 1. 개요
+│  ├─ project_gantt.py          # 2. 프로젝트 간트
+│  ├─ people.py                 # 3. 인력 간트·포화도
+│  ├─ reports.py                # 4. 보고서 분석 (Day 6)
+│  ├─ insights.py               # 5. 페르소나 인사이트 (Day 5)
+│  └─ upload.py                 # 6. 데이터 업로드 (Day 6)
 ├─ core/
 │  ├─ config.py                 # config.yaml 로딩
 │  ├─ models.py                 # pydantic 데이터 모델 (Employee, Project, Task, Allocation, ReportItem …)
