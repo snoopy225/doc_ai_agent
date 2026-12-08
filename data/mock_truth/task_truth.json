@@ -1,0 +1,170 @@
+{
+  "P01-T01": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P01-T02": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P01-T03": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P01-T04": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P01-T05": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P01-T06": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P01-T07": {
+    "planned": 0.756,
+    "actual": 0.7
+  },
+  "P01-T08": {
+    "planned": 0.129,
+    "actual": 0.0
+  },
+  "P02-T01": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P02-T02": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P02-T03": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P02-T04": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P02-T05": {
+    "planned": 0.855,
+    "actual": 1.0
+  },
+  "P02-T06": {
+    "planned": 0.557,
+    "actual": 0.9
+  },
+  "P02-T07": {
+    "planned": 0.065,
+    "actual": 0.4
+  },
+  "P03-T01": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P03-T02": {
+    "planned": 1.0,
+    "actual": 0.95
+  },
+  "P03-T03": {
+    "planned": 0.447,
+    "actual": 0.0
+  },
+  "P03-T04": {
+    "planned": 0.468,
+    "actual": 0.1
+  },
+  "P03-T05": {
+    "planned": 0.528,
+    "actual": 0.15
+  },
+  "P03-T06": {
+    "planned": 0.318,
+    "actual": 0.0
+  },
+  "P03-T07": {
+    "planned": 0.189,
+    "actual": 0.0
+  },
+  "P03-T08": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P04-T01": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P04-T02": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P04-T03": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P04-T04": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P04-T05": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P05-T01": {
+    "planned": 1.0,
+    "actual": 1.0
+  },
+  "P05-T02": {
+    "planned": 1.0,
+    "actual": 0.95
+  },
+  "P05-T03": {
+    "planned": 0.215,
+    "actual": 0.15
+  },
+  "P05-T04": {
+    "planned": 0.044,
+    "actual": 0.0
+  },
+  "P05-T05": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P05-T06": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P05-T07": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P06-T01": {
+    "planned": 0.129,
+    "actual": 0.25
+  },
+  "P06-T02": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P06-T03": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P06-T04": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P06-T05": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P06-T06": {
+    "planned": 0.0,
+    "actual": 0.0
+  },
+  "P06-T07": {
+    "planned": 0.0,
+    "actual": 0.0
+  }
+}

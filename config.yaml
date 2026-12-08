@@ -1,0 +1,58 @@
+base_date: 2026-12-04            # 기준일 (진행도·경과율 계산 기준)
+
+paths:                           # 상대경로는 doc_ai_agent_v1/ 기준
+  hr_excel: data/raw/hr/
+  reports: data/raw/reports/
+  personas: personas/            # 이 폴더의 *.md만 페르소나로 로드
+  processed: data/processed/
+
+llm:
+  enabled: true                  # false → 규칙기반만 사용 (토큰 0)
+  mode: hybrid                   # rule_only | llm_only | hybrid
+                                 #  hybrid: 규칙 파서 먼저 → 신뢰도 낮은 문서만 LLM
+  hybrid_confidence_threshold: 0.7
+  cache: true                    # 입력 해시 기준 결과 캐시
+  persona_insights: true         # 페르소나 인사이트에 LLM 사용 여부 (false면 규칙 템플릿)
+
+  # 1) 사용할 수 있는 프로바이더 목록 — API 키는 .env의 환경변수 이름으로만 참조
+  providers:
+    gemini:    { api_key_env: GEMINI_API_KEY }      # Google AI Studio
+    openai:    { api_key_env: OPENAI_API_KEY }      # GPT 계열
+    anthropic: { api_key_env: ANTHROPIC_API_KEY }   # Claude 계열
+    # openai_compatible: { api_key_env: LOCAL_LLM_KEY, base_url: "http://localhost:11434/v1" }  # (선택) Ollama·vLLM 등
+
+  # 2) 역할별 모델 — provider + name만 바꾸면 회사·모델 교체 (역할마다 다른 회사 사용 가능)
+  #    모델명·한도는 초기값입니다. 사용 시점에 각 사 콘솔(Google AI Studio 등)에서 확인 후 수정하세요.
+  models:
+    parsing:                     # 문서 파싱(구조화 추출): 호출 많음 → 경량·한도 넉넉한 모델
+      provider: gemini
+      name: gemini-3.5-flash-lite
+      rpm: 15                    # 분당 요청 수 제한 (null이면 제한 없음)
+      rpd: 500                  # 일일 요청 수 제한 (null이면 제한 없음)
+      temperature: 0.0
+      max_output_tokens: 4096
+    reasoning:                   # 페르소나 판단·인사이트·액션 플랜: 호출 적음 → 추론 성능 우선
+      provider: gemini
+      name: gemini-3.8-flash
+      rpm: 5
+      rpd: 20
+      temperature: 0.3
+      max_output_tokens: 8192
+
+  # 3) (참고) 교체 예시 — models.* 에 덮어쓰기
+  # parsing:   { provider: openai,    name: gpt-5-mini,        rpm: null, rpd: null }
+  # reasoning: { provider: anthropic, name: claude-sonnet-5-5, rpm: null, rpd: null }
+
+  fallback_chain: []             # (선택) 1순위 모델 실패·한도 초과 시 순서대로 시도할 대체 모델 목록
+                                 #  예: [{ provider: openai, name: gpt-5-mini }]
+  on_quota_exceeded: fallback_rule   # 한도 초과 시: fallback_rule(규칙기반 전환) | wait(대기 후 재시도)
+  max_retries: 3                     # 429/5xx 지수 백오프 재시도
+
+saturation:                      # 월별 M/M 합계 기준
+  low: 0.75                      # 미만: 여유
+  high: 1.0                      # 초과: 과부하 (0.75~1.0 적정)
+
+progress:
+  warn_gap: 0.10                 # 계획-실적 차이 10%p 이상 → 주의
+  delay_gap: 0.20                # 20%p 이상 → 지연
+  report_priority: personal      # 개인/PM 보고 충돌 시 우선순위 (personal | pm | latest)

@@ -1,0 +1,1068 @@
+[
+  {
+    "file": "주간보고_이서연_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "이서연",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.7,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_박도윤_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "박도윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T03",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P02",
+        "task": "P02-T06",
+        "progress": 0.55,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_최지우_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "최지우",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_서유나_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "서유나",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T05",
+        "progress": 0.9,
+        "status": "진행"
+      },
+      {
+        "project": "P04",
+        "task": "P04-T04",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P04",
+        "task": "P04-T05",
+        "progress": 0.4,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "PM주간보고_P01_20261113.txt",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P01",
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T02",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T03",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T04",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.7,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 0.75,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.2,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "PM주간보고_P03_20261113.pdf",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P03",
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T01",
+        "progress": 0.95,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.45,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "고객사 CRM API 스펙 확정이 늦어지고 있음"
+    ]
+  },
+  {
+    "file": "PM주간보고_P05_20261113.txt",
+    "report_type": "pm_weekly",
+    "author": "배준호",
+    "project": "P05",
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.45,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_이서연_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "이서연",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.8,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_박도윤_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "박도윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T06",
+        "progress": 0.65,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_최지우_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "최지우",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "PM주간보고_P01_20261120.txt",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P01",
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T02",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T03",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T04",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.8,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 0.85,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.35,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "PM주간보고_P03_20261120.pdf",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P03",
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.6,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.05,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T07",
+        "progress": 0.0,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "CRM API 스펙 미확정으로 연동 개발 일부 대기",
+      "라우팅 에이전트 담당자가 P01과 병행 중으로 투입 부족"
+    ]
+  },
+  {
+    "file": "PM주간보고_P05_20261120.txt",
+    "report_type": "pm_weekly",
+    "author": "배준호",
+    "project": "P05",
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.6,
+        "status": "진행"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T03",
+        "progress": 0.0,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_이서연_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "이서연",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.9,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": [
+      "P01 배포 준비와 상담 플랫폼 라우팅 에이전트 개발이 겹쳐 일정 압박이 큽니다."
+    ]
+  },
+  {
+    "file": "주간보고_박도윤_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "박도윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T06",
+        "progress": 0.8,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_최지우_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "최지우",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_서유나_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "서유나",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T05",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P04",
+        "task": "P04-T05",
+        "progress": 0.85,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "MLOps 대시보드 배포 마무리 후 12월에는 가용 리소스가 있습니다."
+    ]
+  },
+  {
+    "file": "PM주간보고_P01_20261127.txt",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P01",
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T02",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T03",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T04",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.9,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 0.9,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.5,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "통합테스트 환경(고객사 VPN) 접속 승인 지연"
+    ]
+  },
+  {
+    "file": "PM주간보고_P03_20261127.pdf",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P03",
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.75,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.05,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.1,
+        "status": "보류"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T07",
+        "progress": 0.0,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "CRM 연동 API 개발 보류 (고객사 스펙 확정 대기)",
+      "라우팅 에이전트 착수 지연"
+    ]
+  },
+  {
+    "file": "PM주간보고_P05_20261127.txt",
+    "report_type": "pm_weekly",
+    "author": "배준호",
+    "project": "P05",
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.75,
+        "status": "진행"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T03",
+        "progress": 0.05,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "일일보고_이서연_20261201.txt",
+    "report_type": "personal_daily",
+    "author": "이서연",
+    "project": null,
+    "period": {
+      "start": "2026-12-01",
+      "end": "2026-12-01"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.95,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T08",
+        "progress": 0.0,
+        "status": "미착수"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "일일보고_박도윤_20261201.txt",
+    "report_type": "personal_daily",
+    "author": "박도윤",
+    "project": null,
+    "period": {
+      "start": "2026-12-01",
+      "end": "2026-12-01"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T06",
+        "progress": 0.85,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "일일보고_이서연_20261202.txt",
+    "report_type": "personal_daily",
+    "author": "이서연",
+    "project": null,
+    "period": {
+      "start": "2026-12-02",
+      "end": "2026-12-02"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.95,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T08",
+        "progress": 0.0,
+        "status": "미착수"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "일일보고_박도윤_20261202.txt",
+    "report_type": "personal_daily",
+    "author": "박도윤",
+    "project": null,
+    "period": {
+      "start": "2026-12-02",
+      "end": "2026-12-02"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T06",
+        "progress": 0.85,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "일일보고_이서연_20261203.txt",
+    "report_type": "personal_daily",
+    "author": "이서연",
+    "project": null,
+    "period": {
+      "start": "2026-12-03",
+      "end": "2026-12-03"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T08",
+        "progress": 0.0,
+        "status": "미착수"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "일일보고_박도윤_20261203.txt",
+    "report_type": "personal_daily",
+    "author": "박도윤",
+    "project": null,
+    "period": {
+      "start": "2026-12-03",
+      "end": "2026-12-03"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T06",
+        "progress": 0.9,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_이서연_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "이서연",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T08",
+        "progress": 0.0,
+        "status": "미착수"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": [
+      "12월 P01 고객사 배포와 P03 개발 병행으로 업무량 과다, AI 인력 1명 지원 요청드립니다.",
+      "라우팅 에이전트 착수가 늦어져 1월 중순 목표 달성이 어려울 수 있습니다."
+    ]
+  },
+  {
+    "file": "주간보고_박도윤_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "박도윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T06",
+        "progress": 0.9,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "검색 에이전트를 예정보다 일찍 마무리하여 12월 중 일부 여유가 있습니다. P06 지원 가능합니다."
+    ]
+  },
+  {
+    "file": "주간보고_최지우_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "최지우",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P02",
+        "task": "P02-T07",
+        "progress": 0.4,
+        "status": "진행"
+      },
+      {
+        "project": "P06",
+        "task": "P06-T01",
+        "progress": 0.25,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "P06 착수로 문서 RAG 시범 운영과 병행 중입니다."
+    ]
+  },
+  {
+    "file": "주간보고_서유나_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "서유나",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P04",
+        "task": "P04-T05",
+        "progress": 1.0,
+        "status": "완료"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "PM주간보고_P01_20261204.txt",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P01",
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T02",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T03",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T04",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T05",
+        "progress": 0.95,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.65,
+        "status": "진행"
+      },
+      {
+        "project": "P01",
+        "task": "P01-T08",
+        "progress": 0.0,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "12/15 통합테스트 완료 목표, 연말 배포 일정은 준수 가능하나 담당 인력 업무 과중"
+    ]
+  },
+  {
+    "file": "PM주간보고_P03_20261204.pdf",
+    "report_type": "pm_weekly",
+    "author": "송현아",
+    "project": "P03",
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.9,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T03",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.1,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.15,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T07",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": [
+      "CRM 스펙 12/2 확정, 연동 개발 재개",
+      "전체 일정 약 5주 지연 추정 — AI·백엔드 인력 보강 필요"
+    ]
+  },
+  {
+    "file": "PM주간보고_P05_20261204.txt",
+    "report_type": "pm_weekly",
+    "author": "배준호",
+    "project": "P05",
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.9,
+        "status": "진행"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T03",
+        "progress": 0.1,
+        "status": "진행"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T04",
+        "progress": 0.0,
+        "status": "진행"
+      }
+    ],
+    "issues": [
+      "품질 검증 에이전트 착수, 고객사 테스트 데이터 수급 일정 협의 중"
+    ]
+  }
+]

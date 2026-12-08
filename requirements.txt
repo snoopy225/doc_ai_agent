@@ -1,0 +1,23 @@
+# --- 데이터 처리 ---
+pandas>=2.2
+openpyxl>=3.1
+pyyaml>=6.0
+pydantic>=2.7
+python-dotenv>=1.0
+rapidfuzz>=3.9
+
+# --- 문서 입출력 ---
+pdfplumber>=0.11        # PDF 텍스트 추출
+fpdf2>=2.7              # 목업 PDF 보고서 생성
+
+# --- 대시보드 ---
+streamlit>=1.40
+plotly>=5.24
+
+# --- LLM 프로바이더 (config.yaml에서 선택) ---
+google-genai>=1.0       # Gemini (기본)
+openai>=1.50            # GPT / OpenAI 호환 서버
+anthropic>=0.40         # Claude
+
+# --- 테스트 ---
+pytest>=8.0
