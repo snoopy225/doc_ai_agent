@@ -1,6 +1,6 @@
 base_date: 2026-12-04            # 기준일 (진행도·경과율 계산 기준)
 
-paths:                           # 상대경로는 doc_ai_agent_v1/ 기준
+paths:                           # 상대경로는 doc_ai_agent/ 기준
   hr_excel: data/raw/hr/
   reports: data/raw/reports/
   personas: personas/            # 이 폴더의 *.md만 페르소나로 로드
@@ -43,10 +43,14 @@ llm:
   # parsing:   { provider: openai,    name: gpt-5-mini,        rpm: null, rpd: null }
   # reasoning: { provider: anthropic, name: claude-sonnet-5-5, rpm: null, rpd: null }
 
-  fallback_chain: []             # (선택) 1순위 모델 실패·한도 초과 시 순서대로 시도할 대체 모델 목록
-                                 #  예: [{ provider: openai, name: gpt-5-mini }]
-  on_quota_exceeded: fallback_rule   # 한도 초과 시: fallback_rule(규칙기반 전환) | wait(대기 후 재시도)
-  max_retries: 3                     # 429/5xx 지수 백오프 재시도
+  # 1순위 모델이 과부하(503)·한도 초과·오류일 때 순서대로 시도할 대체 모델 (모두 실패하면 규칙기반)
+  #  역할 공통 목록이며, 1순위와 같은 모델은 자동으로 건너뜀. rpm·rpd는 그 모델의 한도를 그대로 적을 것
+  #  예: - { provider: openai, name: gpt-5-mini, rpm: null, rpd: null }
+  fallback_chain:
+    - { provider: gemini, name: gemini-3.5-flash-lite, rpm: 15, rpd: 500, temperature: 0.2, max_output_tokens: 8192 }
+  on_quota_exceeded: fallback_rule   # 429 대기 허용치: fallback_rule(최대 15초 후 다음 후보) | wait(최대 90초 대기)
+                                     #  일일 한도(RPD) 소진 시에는 두 경우 모두 다음 후보 → 규칙기반
+  max_retries: 3                     # 429/5xx 지수 백오프 재시도 (2s → 4s → 8s)
 
 saturation:                      # 월별 M/M 합계 기준
   low: 0.75                      # 미만: 여유

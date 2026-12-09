@@ -438,21 +438,31 @@ def weighted(hr: HRData, fn) -> dict[str, float]:
     return dict(out)
 
 
+def _rel(path: Path) -> Path:
+    return path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="목업 HR 엑셀 + 보고서 생성")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--font", help="PDF용 한글 TTF 경로 (기본: 맑은 고딕/나눔고딕 자동 탐색)")
     ap.add_argument("--clean", action="store_true", help="기존 보고서 파일 삭제 후 생성")
+    ap.add_argument("--out", type=Path, help="분석 폴더(data/raw) 대신 이 폴더의 hr/·reports/에 생성 "
+                                             "(업로드 시연용 파일 준비)")
     args = ap.parse_args()
 
     cfg = load_config()
     rng = random.Random(args.seed)
     hr, truth = build_hr(rng)
 
-    excel_path = cfg.paths.hr_excel / "HR_프로젝트_인력분포_2026H2.xlsx"
+    out = args.out.resolve() if args.out else None
+    hr_dir = out / "hr" if out else cfg.paths.hr_excel
+    hr_dir.mkdir(parents=True, exist_ok=True)
+    excel_path = hr_dir / "HR_프로젝트_인력분포_2026H2.xlsx"
     write_excel(hr, excel_path)
 
-    report_dir = cfg.paths.reports
+    report_dir = out / "reports" if out else cfg.paths.reports
+    report_dir.mkdir(parents=True, exist_ok=True)
     if args.clean and report_dir.exists():
         for f in report_dir.glob("*"):
             if f.suffix in {".txt", ".pdf"}:
@@ -484,9 +494,9 @@ def main() -> None:
 
     # --- 요약 출력 -------------------------------------------------------------
     n_pdf = sum(1 for r in w.records if r["file"].endswith(".pdf"))
-    print(f"엑셀: {excel_path.relative_to(ROOT)}  (인력 {len(hr.employees)} / 프로젝트 {len(hr.projects)} / "
+    print(f"엑셀: {_rel(excel_path)}  (인력 {len(hr.employees)} / 프로젝트 {len(hr.projects)} / "
           f"태스크 {len(hr.tasks)} / 투입 {len(hr.allocations)}칸)")
-    print(f"보고서: {len(w.records)}개 (PDF {n_pdf}) → {report_dir.relative_to(ROOT)}")
+    print(f"보고서: {len(w.records)}개 (PDF {n_pdf}) → {_rel(report_dir)}")
     plan = weighted(hr, lambda t: planned_progress(t, base))
     act = weighted(hr, lambda t: truth.actual(t.task_id, base))
     print(f"\n[정답 기준 진행도 @ {base}]  프로젝트 | 계획 | 실적 | 차이")

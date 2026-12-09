@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import os
+import re
 from datetime import date
 from functools import lru_cache
 from pathlib import Path
@@ -17,7 +18,7 @@ import yaml
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
-ROOT = Path(__file__).resolve().parents[1]          # doc_ai_agent_v1/
+ROOT = Path(__file__).resolve().parents[1]          # doc_ai_agent/
 DEFAULT_CONFIG = ROOT / "config.yaml"
 
 Role = Literal["parsing", "reasoning"]
@@ -30,7 +31,7 @@ class PathsConfig(BaseModel):
     processed: Path
 
     def resolved(self) -> "PathsConfig":
-        """상대경로를 프로젝트 루트(doc_ai_agent_v1/) 기준 절대경로로 변환."""
+        """상대경로를 프로젝트 루트(doc_ai_agent/) 기준 절대경로로 변환."""
         return PathsConfig(**{k: (v if v.is_absolute() else ROOT / v) for k, v in self})
 
 
@@ -101,6 +102,39 @@ def load_config(path: str | Path | None = None) -> AppConfig:
     cfg = AppConfig.model_validate(raw)
     cfg.paths = cfg.paths.resolved()
     return cfg
+
+
+_LLM_SWITCH_RE = re.compile(r"^(  (enabled|mode):\s*)(\S+)(\s*)(#.*)?$")
+LLM_MODES = ("rule_only", "llm_only", "hybrid")
+
+
+def save_llm_switch(enabled: bool, mode: str, path: str | Path | None = None) -> None:
+    """config.yaml의 llm.enabled / llm.mode 값만 바꾼다 (주석·정렬은 그대로 둠)."""
+    if mode not in LLM_MODES:
+        raise ValueError(f"mode는 {LLM_MODES} 중 하나여야 합니다: {mode}")
+    path = Path(path) if path else DEFAULT_CONFIG
+    lines = path.read_text(encoding="utf-8").splitlines(keepends=True)
+    values = {"enabled": "true" if enabled else "false", "mode": mode}
+    in_llm, done = False, set()
+    for i, line in enumerate(lines):
+        body = line.rstrip("\r\n")
+        if body and not body[0].isspace():
+            in_llm = body.startswith("llm:")
+            continue
+        m = _LLM_SWITCH_RE.match(body) if in_llm else None
+        if not m or m.group(2) in done:
+            continue
+        key = m.group(2)
+        old = m.group(3) + m.group(4)
+        new = values[key]
+        pad = " " * max(1, len(old) - len(new)) if m.group(5) else ""
+        lines[i] = m.group(1) + new + pad + (m.group(5) or "") + line[len(body):]
+        done.add(key)
+    if done != set(values):
+        raise ValueError(f"config.yaml의 llm 블록에서 {set(values) - done} 항목을 찾지 못했습니다")
+    text = "".join(lines)
+    AppConfig.model_validate(yaml.safe_load(text))           # 깨진 설정은 저장하지 않음
+    path.write_text(text, encoding="utf-8")
 
 
 @lru_cache(maxsize=1)

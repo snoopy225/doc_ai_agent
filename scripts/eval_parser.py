@@ -80,8 +80,16 @@ def main() -> None:
     print(f"  진척률 MAE           {sum(abs_err) / max(len(abs_err), 1) * 100:5.1f}%p")
     print(f"  진척률 ±10%p 이내    {within10 / max(len(abs_err), 1):6.1%}")
     print(f"  상태 일치율          {status_ok / max(n_found, 1):6.1%}")
+    by_parser: dict[str, int] = {}
+    for p in parsed:
+        by_parser[p.parser] = by_parser.get(p.parser, 0) + 1
+    print(f"\n  사용 파서: {', '.join(f'{k} {v}개' for k, v in by_parser.items())}")
+    llm_docs = [p.source_file for p in parsed if p.parser != "rule"]
+    for f in llm_docs:
+        print(f"    LLM 처리  {f}")
     low = sorted((p.confidence, p.source_file) for p in parsed if p.confidence < cfg.llm.hybrid_confidence_threshold)
-    print(f"\n  hybrid 시 LLM 재처리 대상(신뢰도 < {cfg.llm.hybrid_confidence_threshold}): {len(low)}개")
+    print(f"  최종 저신뢰 문서(신뢰도 < {cfg.llm.hybrid_confidence_threshold}): {len(low)}개"
+          + ("  ← hybrid 모드면 LLM 재처리 대상" if args.mode == "rule_only" and low else ""))
     for c, f in low:
         print(f"    {c:.2f}  {f}")
 

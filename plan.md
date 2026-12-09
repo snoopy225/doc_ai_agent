@@ -2,7 +2,7 @@
 
 > 기간: 약 1주 (5~6 영업일) / 형태: 동작하는 목업(Mock-up)
 > 기술 스택: Python 3.13, Streamlit, Plotly, pandas/openpyxl, pdfplumber, LLM SDK — `google-genai`(Gemini, 기본) / `openai`(GPT) / `anthropic`(Claude) 중 config로 선택
-> 작업 경로: `e:\vscode_project\bistelligence\doc_ai_agent_v1\` (모든 코드·데이터·문서는 이 폴더 안에 생성)
+> 작업 경로: `e:\vscode_project\bistelligence\doc_ai_agent\` (모든 코드·데이터·문서는 이 폴더 안에 생성)
 
 ---
 
@@ -48,8 +48,9 @@ personas/*.md ──────────────────────
 ```
 bistelligence/
 ├─ CLAUDE.md
-└─ doc_ai_agent_v1/             # ★ 작업 루트 (이하 모든 파일은 이 폴더 기준)
+└─ doc_ai_agent/                # ★ 작업 루트 (이하 모든 파일은 이 폴더 기준)
 ├─ plan.md
+├─ README.md                    # 실행 방법·설정·페르소나 추가·데모 시나리오
 ├─ config.yaml                  # 전역 설정 (아래 §3)
 ├─ requirements.txt
 ├─ .env.example                 # GEMINI_API_KEY= / OPENAI_API_KEY= / ANTHROPIC_API_KEY=
@@ -83,7 +84,7 @@ bistelligence/
 │  │  │  ├─ base.py             # 공통 인터페이스: generate_text(), generate_json(schema)
 │  │  │  ├─ gemini.py           # google-genai (response_schema)
 │  │  │  ├─ openai.py           # openai (Structured Outputs / json_schema), base_url로 호환 서버도 지원
-│  │  │  └─ anthropic.py        # anthropic (tool use 기반 JSON 강제)
+│  │  │  └─ anthropic.py        # anthropic (Structured Outputs: output_config.format)
 │  │  ├─ rate_limiter.py        # 모델별 RPM·RPD 제한, 429 재시도(지수 백오프), 일일 사용량 기록
 │  │  └─ cache.py               # 입력 해시 기반 응답 캐시
 │  ├─ normalize.py              # 태스크별 최신 실적 확정, 개인/PM 보고 충돌 해소, 보고 제출 현황
@@ -98,6 +99,7 @@ bistelligence/
 │  ├─ HR.md
 │  ├─ PM.md
 │  └─ BU.md
+├─ samples/personas/QA.md       # 페르소나 추가 시연용 샘플 (personas/에 넣어야 활성화)
 ├─ scripts/
 │  ├─ mock_spec.py              # 목업 인력·프로젝트·WBS·투입계획·시나리오 정의
 │  ├─ generate_mock_data.py     # 목업 엑셀·보고서 생성기 (재현 가능, seed 고정) + 정답(data/mock_truth)
@@ -283,7 +285,7 @@ progress:
 - 파서는 공통 인터페이스 `generate_json(prompt, schema)`만 호출하고, JSON 강제 방식은 프로바이더 어댑터가 처리:
   - Gemini: `response_mime_type: application/json` + `response_schema`
   - OpenAI: Structured Outputs(`json_schema`)
-  - Claude: 스키마를 도구로 정의한 tool use 응답
+  - Claude: Structured Outputs (`output_config.format` json_schema) — 현재 Claude 모델은 강제 tool_choice를 받지 않으므로 tool use 대신 사용, temperature 미전송
 - 프롬프트는 프로바이더 공통으로 하나만 관리 (`core/parse/prompts/`)
 - 응답은 pydantic으로 검증, 스키마 불일치·실패·타임아웃 시 규칙 파서 결과로 자동 폴백
 - 결과는 `data/processed/llm_cache/{sha256}.json`에 저장
@@ -293,7 +295,9 @@ progress:
 - 일일 사용량은 `data/processed/llm_usage.json`에 **프로바이더·모델별**로 기록 (일일 초기화 시각은 프로바이더별 설정, Gemini 무료 등급은 태평양 시간 자정)
 - `rpm`/`rpd`가 null인 모델(유료 GPT·Claude 등)은 대기 없이 호출하되, 429 응답 시 동일하게 재시도
 - 1순위 모델이 한도 초과·장애일 때 `fallback_chain`에 대체 모델이 있으면 순서대로 시도하고, 모두 실패하면 규칙기반으로 전환
-- 429 응답 시 지수 백오프 재시도(`max_retries`), RPD 소진 시 `on_quota_exceeded` 정책에 따라 규칙기반 전환
+- 429 응답 시 지수 백오프 재시도(`max_retries`), 5xx(서버 과부하)는 1회만 재시도 후 그 실행 동안 해당 모델을 건너뛰고 대체 모델로 전환
+- Gemini 무료 등급은 503/504 실패도 일일 한도에 잡히는 것이 확인되어 **모든 시도를 로컬 집계에 차감**, 서버가 일일 한도 소진(429 PerDay)을 알리면 로컬 집계도 한도까지 맞춰 이후 호출 없이 건너뜀
+- 기본 `fallback_chain`: 판단 모델(3.8-flash) 과부하·소진 시 파싱 모델(3.5-flash-lite)로 대체 → 그래도 실패하면 규칙 템플릿
 - 파싱 모델 한도가 소진돼도 판단 모델 한도는 별도이므로 페르소나 인사이트는 계속 생성 가능 (반대도 동일)
 
 ### 6.3 정규화·충돌 해소 (`normalize.py`)
@@ -366,9 +370,9 @@ output: [인력 배분 인사이트, 차주 액션 플랜]
 | **1. 개요** | KPI 카드(진행 프로젝트 수 / 지연 프로젝트 수 / 과부하 인원 수 / 이번 주 보고 제출률), 프로젝트별 계획 vs 실적 진행도 막대, 처리 모드 표시 |
 | **2. 프로젝트 간트** | 프로젝트 → 태스크 계층 간트(Plotly timeline), 실적 진행도 채움 표시, 기준일 세로선, 지연 태스크 빨간색 강조, 프로젝트 필터 |
 | **3. 인력 간트·포화도** | ① 인력 단위 간트(인원별 프로젝트 투입 구간, 막대 라벨에 M/M) ② 인원×월 포화도 히트맵(여유/적정/과부하 3색) ③ 과부하·여유 인원 목록 |
-| **4. 보고서 분석** | 업로드된 보고서 목록, 원문 ↔ 추출 결과 나란히 보기, 파서 종류(규칙/LLM)·신뢰도 표시, 보고 누락 현황 |
+| **4. 보고서 분석** | 업로드된 보고서 목록, 원문 ↔ 추출 결과 나란히 보기, 파서 종류(규칙/LLM)·신뢰도 표시(LLM 문서는 규칙 결과와 비교), 보고 제출 현황, 매칭 실패·충돌, 이슈 |
 | **5. 페르소나 인사이트** | 활성 페르소나 탭(HR/PM/BU…), 각 탭에 요약·리스크·차주 액션 플랜, "재생성" 버튼 |
-| **6. 데이터 업로드** | HR 엑셀/보고서(txt·pdf)/페르소나 md 업로드, "파이프라인 실행" 버튼, LLM on/off 토글(세션 한정 → config 반영 선택) |
+| **6. 데이터 업로드** | HR 엑셀/보고서(txt·pdf)/페르소나 md 업로드·삭제(업로드 시 형식 검사·규칙 파서 미리보기), "파이프라인 실행" 버튼, LLM on/off 토글(사이드바, 세션 한정 → "config.yaml에 저장"으로 반영), 목업 데이터 복원 |
 
 ---
 
@@ -380,8 +384,8 @@ output: [인력 배분 인사이트, 차주 액션 플랜]
 | **Day 2** | 엑셀 로더, 보고서 로더(txt/pdf), 규칙기반 파서, 정규화·매칭 | 규칙 모드 end-to-end 추출 |
 | **Day 3** | 진행도·포화도 계산, 파이프라인 CLI, 단위 테스트 | `data/processed/` 결과 |
 | **Day 4** | Streamlit 대시보드 (개요·프로젝트 간트·인력 간트·포화도) | 규칙 모드로 동작하는 대시보드 |
-| **Day 5** | LLM 프로바이더 추상화(Gemini 우선 구현 → OpenAI·Claude 어댑터), 역할별 모델 분리, 호출 제한·재시도·캐시, LLM 파서(hybrid/폴백), 페르소나 로더·엔진(LLM/규칙 모드), 인사이트 페이지 | LLM on/off 모두 동작 |
-| **Day 6** | 업로드 페이지, 보고서 분석 페이지, UI 다듬기, 데모 시나리오 리허설, README | 데모 가능한 목업 |
+| **Day 5** ✅ | LLM 프로바이더 추상화(Gemini 우선 구현 → OpenAI·Claude 어댑터), 역할별 모델 분리, 호출 제한·재시도·캐시, LLM 파서(hybrid/폴백), 페르소나 로더·엔진(LLM/규칙 모드), 인사이트 페이지 | LLM on/off 모두 동작 |
+| **Day 6** ✅ | 업로드 페이지, 보고서 분석 페이지, UI 다듬기(세션 LLM 토글·입력 변경 감지), 데모 시나리오 리허설, README | 데모 가능한 목업 |
 | (버퍼) | 이메일(.eml) 수집, 보고서 기반 실투입 M/M 추정 등 확장 항목 | — |
 
 > **우선순위 원칙**: 규칙 모드만으로 Day 4까지 대시보드가 완성되도록 하여, LLM 연동이 늦어져도 데모가 가능하게 한다.
@@ -390,7 +394,7 @@ output: [인력 배분 인사이트, 차주 액션 플랜]
 
 ## 10. 데모 시나리오 (발표용)
 
-1. 업로드 페이지에서 HR 엑셀 + 4주치 보고서 업로드 → 파이프라인 실행
+1. 업로드 페이지에서 HR 엑셀 + 4주치 보고서 업로드 → 파이프라인 실행 (시연용 파일: `python -m scripts.generate_mock_data --out demo_upload`, 상세 순서는 README)
 2. 개요: "P03 지연, 과부하 인원 2명" 즉시 확인
 3. 프로젝트 간트: P03 지연 태스크 확인 → 인력 간트·포화도: 담당자가 P01과 겹쳐 1.25 M/M
 4. 페르소나 인사이트: HR(재배치 제안) / PM(차주 우선순위) / BU(고객 납기 리스크)가 같은 데이터를 각자 관점으로 해석

@@ -14,6 +14,13 @@ pages = {
         st.Page("views/project_gantt.py", title="프로젝트 간트", icon="📅"),
         st.Page("views/people.py", title="인력 간트·포화도", icon="👥"),
     ],
+    "분석": [
+        st.Page("views/reports.py", title="보고서 분석", icon="📄"),
+        st.Page("views/insights.py", title="페르소나 인사이트", icon="🧭"),
+    ],
+    "관리": [
+        st.Page("views/upload.py", title="데이터 업로드", icon="📤"),
+    ],
 }
 nav = st.navigation(pages)
 sidebar(get_result())

@@ -1,7 +1,7 @@
-"""전체 파이프라인: ① 수집 → ② 파싱 → ③ 정규화 → ④ 지표 계산 → (⑤ 페르소나, Day 5) → 저장.
+"""전체 파이프라인: ① 수집 → ② 파싱 → ③ 정규화 → ④ 지표 계산 → ⑤ 페르소나 인사이트 → 저장.
 
 실행:
-    .venv\\Scripts\\python -m core.pipeline [--mode rule_only|hybrid|llm_only] [--base-date 2026-12-04]
+    .venv\\Scripts\\python -m core.pipeline [--mode rule_only|hybrid|llm_only] [--base-date 2026-12-04] [--no-insights]
 
 산출물 (config.paths.processed):
     pipeline_result.json   대시보드가 읽는 전체 결과
@@ -31,6 +31,7 @@ from core.metrics.saturation import (CapacityByJob, MonthlyLoad, SaturationAlert
 from core.models import HRData, ParsedReport, ReportType
 from core.normalize import NormalizedResult, normalize
 from core.parse.router import parse_reports
+from core.persona.engine import PersonaInsight, generate_all
 
 log = logging.getLogger(__name__)
 RESULT_FILE = "pipeline_result.json"
@@ -75,11 +76,13 @@ class PipelineResult(BaseModel):
     loads: list[MonthlyLoad]
     alerts: list[SaturationAlert]
     capacity: list[CapacityByJob]
-    insights: list[dict] = Field(default_factory=list)   # Day 5: 페르소나 인사이트
+    insights: list[PersonaInsight] = Field(default_factory=list)   # ⑤ 페르소나별 인사이트·액션 플랜
+    persona_errors: list[str] = Field(default_factory=list)       # 로드 실패한 페르소나 md
 
 
 # ---------------------------------------------------------------------------
-def run(cfg: AppConfig | None = None, base_date: date | None = None, save: bool = True) -> PipelineResult:
+def run(cfg: AppConfig | None = None, base_date: date | None = None, save: bool = True,
+        insights: bool = True) -> PipelineResult:
     t0 = time.perf_counter()
     cfg = cfg or load_config()
     base = base_date or cfg.base_date
@@ -108,6 +111,11 @@ def run(cfg: AppConfig | None = None, base_date: date | None = None, save: bool 
         kpi=_kpi(cfg, base, reports, norm, pms, loads),
         hr=hr, reports=reports, normalized=norm, tasks=tms, projects=pms, history=history,
         loads=loads, alerts=alerts_, capacity=capacity)
+
+    # ⑤ 페르소나 인사이트 (판단 모델 또는 규칙 템플릿)
+    if insights:
+        result.insights, result.persona_errors = generate_all(result, cfg)
+        result.run.elapsed_sec = round(time.perf_counter() - t0, 2)
     if save:
         save_result(result, cfg.paths.processed)
     return result
@@ -205,20 +213,33 @@ def _print_summary(r: PipelineResult) -> None:
     for a in r.alerts:
         print(f"  {a.level:<3} {a.name}({a.job}) {', '.join(a.months)}  "
               f"{'최대' if a.level == '과부하' else '최소'} {a.peak_mm} M/M, 기준월부터 {a.consecutive}개월")
+    for ins in r.insights:
+        print(f"\n[페르소나 {ins.icon} {ins.persona_name}] {ins.mode}{' (캐시)' if ins.cached else ''}")
+        for s in ins.summary:
+            print(f"  · {s}")
+        for a in ins.actions[:3]:
+            print(f"  → {a.action} / {a.owner} / {a.due}")
+        if ins.note:
+            print(f"  ※ {ins.note}")
+    for e in r.persona_errors:
+        print(f"  ⚠ 페르소나 로드 실패: {e}")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="도큐먼트 AI × 페르소나 파이프라인")
     ap.add_argument("--mode", choices=["rule_only", "hybrid", "llm_only"], help="config의 llm.mode 덮어쓰기")
     ap.add_argument("--base-date", type=date.fromisoformat, help="기준일 덮어쓰기 (YYYY-MM-DD)")
+    ap.add_argument("--no-insights", action="store_true", help="페르소나 인사이트 생략 (판단 모델 호출 0)")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s")
+    for noisy in ("httpx", "httpx2", "google_genai", "google_genai.models"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
 
     cfg = load_config()
     if args.mode:
         cfg.llm.mode = args.mode
-    result = run(cfg, args.base_date)
+    result = run(cfg, args.base_date, insights=not args.no_insights)
     _print_summary(result)
     print(f"\n저장: {cfg.paths.processed / RESULT_FILE}")
 
