@@ -6,7 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from core.config import AppConfig, load_config
+from core.config import ROLE_LABEL, AppConfig, load_config
 from core.ingest.excel_loader import find_latest_excel
 from core.ingest.report_loader import SUPPORTED
 from core.llm.client import usage_report
@@ -15,8 +15,14 @@ from core.persona.loader import load_personas
 from core.pipeline import RESULT_FILE, PipelineResult, load_result, run, save_result
 from dashboard.style import project_colors
 
-MODES = {"config": "config.yaml 설정 따름", "rule_only": "규칙기반만 (토큰 0)", "hybrid": "hybrid (저신뢰 문서만 LLM)",
-         "llm_only": "LLM 전체"}
+MODES = {"rule_only": "규칙기반", "hybrid": "hybrid", "llm_only": "LLM만"}
+
+
+def mode_options(default_mode: str) -> tuple[list[str], dict[str, str]]:
+    """처리 모드 선택지: 맨 앞 'default(설정된 모드)' + config와 다른 모드들."""
+    labels = {"config": f"default({MODES.get(default_mode, default_mode)})"}
+    labels.update({k: v for k, v in MODES.items() if k != default_mode})
+    return list(labels), labels
 
 
 def app_config() -> AppConfig:
@@ -110,7 +116,7 @@ def _usage_panel() -> None:
     if not cfg.llm.enabled or cfg.llm.mode == "rule_only":
         st.caption("LLM 꺼짐 — 규칙기반만 사용 (토큰 0)")
     for row in usage_report(cfg):
-        role = "파싱" if row["role"] == "parsing" else "판단"
+        role = ROLE_LABEL.get(row["role"], row["role"])
         avail = cfg.llm.role_available(row["role"])
         used, rpd = row["requests"], row["rpd"]
         label = f"{role} · {row['model'].split('/', 1)[1]}" + ("" if avail else " (키 없음/꺼짐)")
@@ -141,7 +147,10 @@ def sidebar(result: PipelineResult | None) -> None:
         llm_on = st.toggle("LLM 사용", value=cfg.llm.enabled, key="llm_enabled",
                            help="끄면 규칙기반만으로 파싱·인사이트 생성 (토큰 0). 이 브라우저 세션에만 적용되며, "
                                 "'데이터 업로드' 페이지에서 config.yaml에 저장할 수 있습니다.")
-        st.selectbox("처리 모드", list(MODES), format_func=MODES.get, index=0, key="llm_mode", disabled=not llm_on)
+        options, labels = mode_options(cfg.llm.mode)
+        st.selectbox("처리 모드", options, format_func=labels.get, index=0, key="llm_mode", disabled=not llm_on,
+                     help="default = config.yaml의 llm.mode · 규칙기반 = LLM 없이(토큰 0) · "
+                          "hybrid = 규칙 신뢰도가 낮은 문서만 LLM · LLM만 = 모든 문서를 LLM으로")
         if st.button("파이프라인 실행", type="primary", width="stretch"):
             run_pipeline()
             st.rerun()
@@ -163,7 +172,7 @@ def sidebar(result: PipelineResult | None) -> None:
         llm_on = any("사용 가능" in v for v in r.llm_roles.values()) and r.llm_mode != "rule_only"
         st.caption(f"처리 모드: {'🟢 LLM ' + r.llm_mode if llm_on else '⚪ 규칙기반'}")
         for role, s in r.llm_roles.items():
-            st.caption(f"· {'파싱' if role == 'parsing' else '판단'}: {s}")
+            st.caption(f"· {ROLE_LABEL.get(role, role)}: {s}")
         st.divider()
         _usage_panel()
 

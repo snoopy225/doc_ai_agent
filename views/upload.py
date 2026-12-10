@@ -8,7 +8,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from core.config import ROOT, load_config, save_llm_switch
+from core.config import ROLE_LABEL, ROOT, load_config, save_llm_switch
 from core.ingest.excel_loader import find_latest_excel, load_hr
 from core.ingest.report_loader import SUPPORTED, load_report
 from core.models import ReportType
@@ -245,7 +245,7 @@ with c1:
     else:
         st.success(f"입력 파일이 마지막 분석({result.run.generated_at:%m/%d %H:%M})과 같습니다.", icon="✅")
     roles = []
-    for role, label in (("parsing", "파싱"), ("reasoning", "판단")):
+    for role, label in ROLE_LABEL.items():
         spec = run_cfg.llm.models.get(role)
         state = "🟢" if run_cfg.llm.role_available(role) else "⚪ 규칙"
         roles.append(f"{label} {state} `{spec.name}`" if spec else f"{label} ⚪")

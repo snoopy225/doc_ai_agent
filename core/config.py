@@ -21,7 +21,8 @@ from pydantic import BaseModel, Field
 ROOT = Path(__file__).resolve().parents[1]          # doc_ai_agent/
 DEFAULT_CONFIG = ROOT / "config.yaml"
 
-Role = Literal["parsing", "reasoning"]
+Role = Literal["parsing", "reasoning", "chat"]
+ROLE_LABEL = {"parsing": "파싱", "reasoning": "판단", "chat": "챗봇"}
 
 
 class PathsConfig(BaseModel):

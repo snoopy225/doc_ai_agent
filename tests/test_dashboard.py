@@ -9,7 +9,7 @@ RESULT = ROOT / "data/processed/pipeline_result.json"
 pytestmark = pytest.mark.skipif(not RESULT.exists(), reason="python -m core.pipeline 먼저 실행")
 
 
-@pytest.mark.parametrize("page", ["views/overview.py", "views/project_gantt.py", "views/people.py",
+@pytest.mark.parametrize("page", ["views/chat.py", "views/overview.py", "views/project_gantt.py", "views/people.py",
                                   "views/insights.py", "views/reports.py", "views/upload.py"])
 def test_page_renders(page):
     at = AppTest.from_file(str(ROOT / page), default_timeout=30).run()

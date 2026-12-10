@@ -33,11 +33,18 @@ llm:
       max_output_tokens: 4096
     reasoning:                   # 페르소나 판단·인사이트·액션 플랜: 호출 적음 → 추론 성능 우선
       provider: gemini
-      name: gemini-3.8-flash
+      name: gemini-3.5-flash
       rpm: 5
       rpd: 20
       temperature: 0.3
       max_output_tokens: 8192
+    chat:                        # AI 어시스턴트(챗봇): 질문 해석 + 답변 작성, 질문당 최대 2회 → 한도 넉넉한 경량 모델
+      provider: gemini
+      name: gemini-3.5-flash-lite
+      rpm: 15                    # 파싱과 같은 모델이면 한도도 같이 쓰므로(서버 기준) 합산으로 생각할 것
+      rpd: 500
+      temperature: 0.2
+      max_output_tokens: 2048
 
   # 3) (참고) 교체 예시 — models.* 에 덮어쓰기
   # parsing:   { provider: openai,    name: gpt-5-mini,        rpm: null, rpd: null }
