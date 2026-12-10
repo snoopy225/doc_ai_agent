@@ -185,18 +185,21 @@ with tab_sub:
         for s in subs:
             kind = "개인 주간" if s.kind == "personal_weekly" else "PM 주간"
             name = s.who if s.kind == "personal_weekly" else f"{s.who} {pnames.get(s.who, '')}"
-            grid.setdefault((kind, name), {})[wlabel[(s.week_start, s.week_end)]] = \
-                "✅" if s.source_file else "❌ 미제출"
-        frame = pd.DataFrame([{"구분": k, "작성자·프로젝트": n, **cells} for (k, n), cells in grid.items()])
-        st.caption("한 번이라도 주간보고를 제출한 작성자·프로젝트 기준입니다. 일일보고는 주간보고 제출로 치지 않습니다.")
+            grid.setdefault((kind, name), {})[wlabel[(s.week_start, s.week_end)]] = (
+                "❌ 미제출" if s.source_file is None else ("✅" if s.expected else "✅ 대상 외"))
+        frame = pd.DataFrame([{"구분": k, "작성자·프로젝트": n, **{wlabel[w]: cells.get(wlabel[w], "") for w in weeks}}
+                              for (k, n), cells in grid.items()])
+        src = ("HR 엑셀 '보고대상' 시트" if r.hr.report_targets is not None
+               else "투입 기준(그 달 M/M > 0 인원, 진행 기간 프로젝트) — HR 엑셀에 '보고대상' 시트가 없음")
+        st.caption(f"주차별 제출 대상: {src}. 빈 칸 = 그 주 대상 아님. 일일보고는 주간보고 제출로 치지 않습니다.")
         st.dataframe(frame, hide_index=True)
 
         rate_cols = st.columns(len(weeks))
         for col, w in zip(rate_cols, weeks):
-            ws = [s for s in subs if (s.week_start, s.week_end) == w]
+            ws = [s for s in subs if (s.week_start, s.week_end) == w and s.expected]
             done = sum(s.source_file is not None for s in ws)
-            col.metric(f"{wlabel[w]} 주", f"{done / len(ws):.0%}", f"{done}/{len(ws)}건", delta_color="off",
-                       delta_arrow="off")
+            col.metric(f"{wlabel[w]} 주", f"{done / len(ws):.0%}" if ws else "-", f"{done}/{len(ws)}건",
+                       delta_color="off", delta_arrow="off")
         if missing:
             st.markdown("**미제출 목록**")
             for s in missing:

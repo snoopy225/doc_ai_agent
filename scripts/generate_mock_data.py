@@ -27,7 +27,7 @@ from openpyxl.utils import get_column_letter                            # noqa: 
 from openpyxl.worksheet.datavalidation import DataValidation            # noqa: E402
 
 from core.config import load_config                                     # noqa: E402
-from core.models import Allocation, Employee, HRData, Project, Task     # noqa: E402
+from core.models import Allocation, Employee, HRData, Project, ReportTarget, Task     # noqa: E402
 from scripts import mock_spec as S                                      # noqa: E402
 
 WEEKDAY_KO = "월화수목금토일"
@@ -87,7 +87,12 @@ def build_hr(rng: random.Random) -> tuple[HRData, Truth]:
         t.baseline_date = S.BASELINE_DATE
     allocations = [Allocation(emp_id=e, project_code=p, month=m, mm=mm)
                    for e, p, ms, me, mm in S.ALLOCATION_BLOCKS for m in month_range(ms, me)]
-    return HRData(employees=employees, projects=projects, tasks=tasks, allocations=allocations), truth
+    pm_of = {p.code: p.pm_id for p in projects}
+    targets = ([ReportTarget(kind="personal_weekly", emp_id=e) for e in S.PERSONAL_TARGETS]
+               + [ReportTarget(kind="pm_weekly", emp_id=pm_of[c], project_code=c, note="외부 고객 프로젝트")
+                  for c in S.PM_REPORTS])
+    return HRData(employees=employees, projects=projects, tasks=tasks, allocations=allocations,
+                  report_targets=targets), truth
 
 
 # ---------------------------------------------------------------------------
@@ -156,6 +161,14 @@ def write_excel(hr: HRData, path: Path) -> None:
     ws.add_data_validation(dv)
     dv.add(f"{first}2:{last}{ws.max_row + 50}")
     ws.freeze_panes = "D2"
+
+    # 보고대상: 주간보고 제출 대상 (기간은 비우면 계속)
+    ws = wb.create_sheet("보고대상")
+    kind_label = {"personal_weekly": "개인 주간보고", "pm_weekly": "PM 주간보고"}
+    _write_sheet(ws, ["보고종류", "사번", "이름", "프로젝트코드", "시작일", "종료일", "비고"],
+                 [[kind_label[t.kind], t.emp_id, names.get(t.emp_id, ""), t.project_code, t.start, t.end, t.note]
+                  for t in hr.report_targets or []],
+                 [14, 8, 10, 12, 12, 12, 24])
 
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)

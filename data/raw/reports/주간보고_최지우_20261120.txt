@@ -1,6 +1,6 @@
 From: 최지우 <e004@example.com>
 To: 팀장 <team-lead@example.com>
-Date: 2026.11.20(금) 17:45
+Date: 2026.11.20(금) 17:46
 Subject: [주간보고] 최지우 2026.11.16 ~ 11.20
 
 팀장님, 금주 주간보고 드립니다.

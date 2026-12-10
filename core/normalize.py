@@ -6,12 +6,15 @@
    - personal: 개인 보고(일일 > 주간) 우선   - pm: PM 보고 우선   - latest: 신뢰도 높은 쪽
    값이 5%p 이상 다르면 conflicts에 기록 → 대시보드에서 확인
 3. 보고가 한 번도 없는 태스크는 엑셀 '진척률(기준일)' 값을 사용 (source = excel_baseline)
+4. 보고 제출 현황: 주차마다 '제출 대상'을 먼저 정하고 실제 제출과 대조 (한 번도 안 낸 사람도 미제출로 잡힘)
+   - 대상: HR 엑셀 '보고대상' 시트 (시작일~종료일로 기간 관리)
+   - 시트가 없으면 투입 기준: 개인 = 그 주가 걸친 달에 투입 M/M > 0, PM = 그 주에 진행 기간인 프로젝트
 """
 from __future__ import annotations
 
 from collections import defaultdict
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -64,7 +67,8 @@ class Submission(BaseModel):
     who: str                               # 작성자 이름 또는 프로젝트 코드
     week_start: date
     week_end: date
-    source_file: str | None                # None = 미제출
+    source_file: str | None                # None = 미제출 (제출 대상인데 보고서 없음)
+    expected: bool = True                  # False = 대상이 아닌데 제출한 보고 (제출률 계산에서 제외)
 
 
 class UnmatchedItem(BaseModel):
@@ -135,7 +139,7 @@ def normalize(reports: list[ParsedReport], hr: HRData, base_date: date,
             as_of=chosen.as_of, confidence=chosen.confidence, conflicts=conflicts, report_count=len(obs))
 
     return NormalizedResult(base_date=base_date, tasks=tasks,
-                            submissions=_submissions(reports, base_date), unmatched=unmatched,
+                            submissions=submissions(reports, hr, base_date), unmatched=unmatched,
                             issues=issues)
 
 
@@ -145,19 +149,50 @@ def _rank(o: Observation, priority: Priority) -> tuple:
     return (_TYPE_RANK[priority][o.report_type], -o.confidence)
 
 
-def _submissions(reports: list[ParsedReport], base_date: date) -> list[Submission]:
-    """보고 그룹(한 번이라도 제출한 작성자/프로젝트) × 관측된 주차 매트릭스. 빈 칸 = 미제출."""
+def report_weeks(reports: list[ParsedReport], base_date: date) -> list[tuple[date, date]]:
+    """첫 주간보고 주부터 기준일까지의 월~금 주차 (보고가 하나도 없는 주도 포함, 금요일이 기준일 이후인 주는 제외)."""
+    starts = [r.period.start for r in reports if r.report_type != ReportType.PERSONAL_DAILY
+              and r.period.end <= base_date]
+    if not starts:
+        return []
+    monday = min(starts) - timedelta(days=min(starts).weekday())
+    weeks = []
+    while monday + timedelta(days=4) <= base_date:
+        weeks.append((monday, monday + timedelta(days=4)))
+        monday += timedelta(days=7)
+    return weeks
+
+
+def expected_targets(hr: HRData, week_start: date, week_end: date) -> tuple[set[str], set[str]]:
+    """그 주의 (개인 주간보고 대상 사번, PM 주간보고 대상 프로젝트 코드)."""
+    if hr.report_targets is not None:
+        active = [t for t in hr.report_targets if t.active(week_start, week_end)]
+        return ({t.emp_id for t in active if t.kind == "personal_weekly" and t.emp_id},
+                {t.project_code for t in active if t.kind == "pm_weekly" and t.project_code})
+    months = {f"{week_start:%Y-%m}", f"{week_end:%Y-%m}"}
+    people = {a.emp_id for a in hr.allocations if a.month in months and a.mm > 0}
+    projects = {p.code for p in hr.projects if p.start <= week_end and p.end >= week_start}
+    return people, projects
+
+
+def submissions(reports: list[ParsedReport], hr: HRData, base_date: date) -> list[Submission]:
+    """주차 × 제출 대상 대조표. 대상인데 보고가 없으면 미제출, 대상이 아닌데 낸 보고는 expected=False로 기록."""
+    names = {e.emp_id: e.name for e in hr.employees}
+    by_name = {e.name: e.emp_id for e in hr.employees}
     weekly = [r for r in reports if r.period.end <= base_date
               and r.report_type in (ReportType.PERSONAL_WEEKLY, ReportType.PM_WEEKLY)]
-    weeks = sorted({(r.period.start, r.period.end) for r in weekly})
     out: list[Submission] = []
-    for kind, rtype, key in (("personal_weekly", ReportType.PERSONAL_WEEKLY, "author"),
-                             ("pm_weekly", ReportType.PM_WEEKLY, "project")):
-        rows = [r for r in weekly if r.report_type == rtype]
-        who_list = sorted({getattr(r, key) for r in rows if getattr(r, key)})
-        index = {(getattr(r, key), r.period.start): r.source_file for r in rows}
-        for who in who_list:
-            for ws, we in weeks:
-                out.append(Submission(kind=kind, who=who, week_start=ws, week_end=we,
-                                      source_file=index.get((who, ws))))
+    for ws, we in report_weeks(reports, base_date):
+        in_week = [r for r in weekly if r.period.start <= we and r.period.end >= ws]
+        people, projects = expected_targets(hr, ws, we)
+        filed_people = {by_name[r.author]: r.source_file for r in in_week
+                        if r.report_type == ReportType.PERSONAL_WEEKLY and r.author in by_name}
+        filed_projects = {r.project: r.source_file for r in in_week
+                          if r.report_type == ReportType.PM_WEEKLY and r.project}
+        for emp in sorted(people | filed_people.keys(), key=lambda e: names.get(e, e)):
+            out.append(Submission(kind="personal_weekly", who=names.get(emp, emp), week_start=ws, week_end=we,
+                                  source_file=filed_people.get(emp), expected=emp in people))
+        for code in sorted(projects | filed_projects.keys()):
+            out.append(Submission(kind="pm_weekly", who=code, week_start=ws, week_end=we,
+                                  source_file=filed_projects.get(code), expected=code in projects))
     return out

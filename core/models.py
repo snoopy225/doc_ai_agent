@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import Enum
+from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -58,11 +59,25 @@ class Allocation(BaseModel):
         return v
 
 
+class ReportTarget(BaseModel):
+    """'보고대상' 시트 한 행: 이 기간에 주간보고를 내야 하는 사람(개인) 또는 프로젝트(PM)."""
+    kind: Literal["personal_weekly", "pm_weekly"]
+    emp_id: str | None = None           # 개인 주간보고: 작성자 / PM 주간보고: 담당 PM(선택)
+    project_code: str | None = None     # PM 주간보고 대상 프로젝트
+    start: date | None = None           # 비우면 처음부터
+    end: date | None = None             # 비우면 계속 (휴직·퇴사·투입 종료 시 입력)
+    note: str = ""
+
+    def active(self, week_start: date, week_end: date) -> bool:
+        return (self.start is None or self.start <= week_end) and (self.end is None or self.end >= week_start)
+
+
 class HRData(BaseModel):
     employees: list[Employee]
     projects: list[Project]
     tasks: list[Task]
     allocations: list[Allocation]
+    report_targets: list[ReportTarget] | None = None   # None = '보고대상' 시트 없음 → 투입 기준으로 대상 산정
 
 
 # ---------------------------------------------------------------------------

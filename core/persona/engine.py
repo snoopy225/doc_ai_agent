@@ -161,8 +161,7 @@ def build_context(result: "PipelineResult", focus: list[str]) -> dict:
     if "allocation" in focus or "capacity" in focus:
         ctx["capacity_by_job"] = [c.model_dump() for c in result.capacity if c.month in months]
     if "report_missing" in focus:
-        ctx["missing_reports"] = [{"who": s.who, "kind": s.kind, "week_end": s.week_end.isoformat()}
-                                  for s in result.normalized.submissions if s.source_file is None]
+        ctx["missing_reports"] = missing_by_target(result)
         ctx["low_confidence_docs"] = [{"file": r.source_file, "confidence": r.confidence, "parser": r.parser}
                                       for r in result.reports if r.confidence < 0.7]
     if "issues" in focus:
@@ -264,15 +263,51 @@ def _rule_allocation(result, ctx, persona, due) -> tuple[list, list, list]:
     return s, r, a
 
 
+def missing_by_target(result: "PipelineResult") -> list[dict]:
+    """제출 대상별 미제출 주차 묶음 (한 번도 안 낸 대상·최근 주 미제출 우선)."""
+    subs = [x for x in result.normalized.submissions if x.expected]
+    if not subs:
+        return []
+    last = max(x.week_end for x in subs)
+    by: dict[tuple[str, str], list] = {}
+    for x in subs:
+        by.setdefault((x.kind, x.who), []).append(x)
+    out = []
+    for (kind, who), xs in by.items():
+        miss = sorted(x.week_end for x in xs if x.source_file is None)
+        if not miss:
+            continue
+        out.append({"who": who, "kind": "개인 주간보고" if kind == "personal_weekly" else "PM 주간보고",
+                    "missing_weeks": [d.isoformat() for d in miss], "expected_weeks": len(xs),
+                    "never_submitted": len(miss) == len(xs), "missing_latest_week": last in miss})
+    return sorted(out, key=lambda m: (not m["never_submitted"], not m["missing_latest_week"], m["who"]))
+
+
 def _rule_report_missing(result, ctx, persona, due) -> tuple[list, list, list]:
     s, r, a = [], [], []
     miss = ctx["missing_reports"]
     if miss:
-        s.append(f"주간보고 미제출 {len(miss)}건({', '.join(f'{m['who']} {m['week_end'][5:]}' for m in miss[:3])})이 있습니다.")
+        never = [m["who"] for m in miss if m["never_submitted"]]
+        n_weeks = sum(len(m["missing_weeks"]) for m in miss)
+        line = f"주간보고 미제출 {n_weeks}건(대상 {len(miss)}명/개)"
+        if never:
+            line += f", 이 중 {', '.join(never)}은(는) 대상 기간 내 한 번도 제출하지 않았습니다."
+        else:
+            line += f": {', '.join(m['who'] for m in miss[:4])}."
+        s.append(line)
         for m in miss:
-            r.append(Risk(target=m["who"], severity="중간", detail=f"{m['week_end']} 주차 주간보고 미제출"))
-            a.append(Action(action=f"{m['who']} 보고 누락 사유 확인 및 업무 부담 점검", owner=persona.owner_label,
-                            due=fmt_day(due)))
+            weeks = ", ".join(w[5:] for w in m["missing_weeks"])
+            if m["never_submitted"]:
+                sev, detail = "높음", f"{m['kind']} {m['expected_weeks']}주 연속 미제출({weeks}) — 진행 상황 파악 불가"
+            elif m["missing_latest_week"]:
+                sev, detail = "중간", f"최근 주 {m['kind']} 미제출 (미제출 주: {weeks})"
+            else:
+                sev, detail = "낮음", f"{m['kind']} 미제출 이력 ({weeks})"
+            r.append(Risk(target=m["who"], severity=sev, detail=detail))
+            if sev != "낮음":
+                a.append(Action(action=f"{m['who']} 보고 누락 사유 확인 및 제출 독려"
+                                + (" (보고 대상 여부·업무 부담 점검 포함)" if m["never_submitted"] else ""),
+                                owner=persona.owner_label, due=fmt_day(due)))
     else:
         s.append("최근 주간보고 누락은 없습니다.")
     if ctx["low_confidence_docs"]:

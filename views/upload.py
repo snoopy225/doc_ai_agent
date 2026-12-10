@@ -269,7 +269,7 @@ with c2:
             st.rerun()
 
 with st.expander("목업 데이터 복원 (데모 리허설용)"):
-    st.markdown("샘플 HR 엑셀과 보고서 33개를 다시 만들어 `data/raw/`에 덮어씁니다. "
+    st.markdown("샘플 HR 엑셀과 보고서 76개를 다시 만들어 `data/raw/`에 덮어씁니다. "
                 "**보고서 폴더의 기존 txt·pdf는 모두 지워집니다.** 페르소나는 건드리지 않습니다.")
     st.caption("업로드 시연용 파일만 따로 만들려면: `python -m scripts.generate_mock_data --out demo_upload`")
     if st.button("목업 데이터 다시 만들기", key="restore_mock"):

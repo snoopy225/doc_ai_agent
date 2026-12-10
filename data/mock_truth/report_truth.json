@@ -1,5 +1,17 @@
 [
   {
+    "file": "주간보고_김민준_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "김민준",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
     "file": "주간보고_이서연_20261113.txt",
     "report_type": "personal_weekly",
     "author": "이서연",
@@ -62,6 +74,155 @@
     "issues": []
   },
   {
+    "file": "주간보고_정하준_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "정하준",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_강서윤_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "강서윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_조예준_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "조예준",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.5,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_윤시우_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "윤시우",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T04",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T01",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.5,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_장하은_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "장하은",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.25,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_임주원_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "임주원",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_한지민_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "한지민",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_오건우_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "오건우",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
     "file": "주간보고_서유나_20261113.txt",
     "report_type": "personal_weekly",
     "author": "서유나",
@@ -90,6 +251,43 @@
         "status": "진행"
       }
     ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_신우진_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "신우진",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 0.8,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_권나연_20261113.txt",
+    "report_type": "personal_weekly",
+    "author": "권나연",
+    "project": null,
+    "period": {
+      "start": "2026-11-09",
+      "end": "2026-11-13"
+    },
+    "items": [],
     "issues": []
   },
   {
@@ -224,6 +422,18 @@
     "issues": []
   },
   {
+    "file": "주간보고_김민준_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "김민준",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
     "file": "주간보고_이서연_20261120.txt",
     "report_type": "personal_weekly",
     "author": "이서연",
@@ -271,6 +481,187 @@
     "file": "주간보고_최지우_20261120.txt",
     "report_type": "personal_weekly",
     "author": "최지우",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_정하준_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "정하준",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_강서윤_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "강서윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_조예준_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "조예준",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.65,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T07",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_윤시우_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "윤시우",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.65,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_장하은_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "장하은",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.4,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_임주원_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "임주원",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T03",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_한지민_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "한지민",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_오건우_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "오건우",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.05,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_신우진_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "신우진",
+    "project": null,
+    "period": {
+      "start": "2026-11-16",
+      "end": "2026-11-20"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 0.85,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_권나연_20261120.txt",
+    "report_type": "personal_weekly",
+    "author": "권나연",
     "project": null,
     "period": {
       "start": "2026-11-16",
@@ -424,6 +815,18 @@
     "issues": []
   },
   {
+    "file": "주간보고_김민준_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "김민준",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
     "file": "주간보고_이서연_20261127.txt",
     "report_type": "personal_weekly",
     "author": "이서연",
@@ -482,6 +885,150 @@
     "issues": []
   },
   {
+    "file": "주간보고_정하준_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "정하준",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.05,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_강서윤_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "강서윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_조예준_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "조예준",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.8,
+        "status": "지연"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T07",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_윤시우_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "윤시우",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.8,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_장하은_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "장하은",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.55,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_임주원_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "임주원",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T03",
+        "progress": 0.05,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_한지민_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "한지민",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_오건우_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "오건우",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.1,
+        "status": "보류"
+      }
+    ],
+    "issues": []
+  },
+  {
     "file": "주간보고_서유나_20261127.txt",
     "report_type": "personal_weekly",
     "author": "서유나",
@@ -507,6 +1054,43 @@
     "issues": [
       "MLOps 대시보드 배포 마무리 후 12월에는 가용 리소스가 있습니다."
     ]
+  },
+  {
+    "file": "주간보고_신우진_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "신우진",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 0.95,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_권나연_20261127.txt",
+    "report_type": "personal_weekly",
+    "author": "권나연",
+    "project": null,
+    "period": {
+      "start": "2026-11-23",
+      "end": "2026-11-27"
+    },
+    "items": [],
+    "issues": []
   },
   {
     "file": "PM주간보고_P01_20261127.txt",
@@ -805,6 +1389,18 @@
     "issues": []
   },
   {
+    "file": "주간보고_김민준_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "김민준",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
     "file": "주간보고_이서연_20261204.txt",
     "report_type": "personal_weekly",
     "author": "이서연",
@@ -887,6 +1483,156 @@
     ]
   },
   {
+    "file": "주간보고_정하준_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "정하준",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T04",
+        "progress": 0.1,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_강서윤_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "강서윤",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_조예준_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "조예준",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T02",
+        "progress": 0.95,
+        "status": "진행"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T07",
+        "progress": 0.0,
+        "status": "지연"
+      },
+      {
+        "project": "P05",
+        "task": "P05-T04",
+        "progress": 0.0,
+        "status": "미착수"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_윤시우_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "윤시우",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T02",
+        "progress": 0.95,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_장하은_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "장하은",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T07",
+        "progress": 0.7,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_임주원_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "임주원",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P05",
+        "task": "P05-T03",
+        "progress": 0.15,
+        "status": "진행"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_한지민_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "한지민",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [],
+    "issues": []
+  },
+  {
+    "file": "주간보고_오건우_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "오건우",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P03",
+        "task": "P03-T05",
+        "progress": 0.15,
+        "status": "지연"
+      }
+    ],
+    "issues": []
+  },
+  {
     "file": "주간보고_서유나_20261204.txt",
     "report_type": "personal_weekly",
     "author": "서유나",
@@ -901,6 +1647,31 @@
         "task": "P04-T05",
         "progress": 1.0,
         "status": "완료"
+      }
+    ],
+    "issues": []
+  },
+  {
+    "file": "주간보고_신우진_20261204.txt",
+    "report_type": "personal_weekly",
+    "author": "신우진",
+    "project": null,
+    "period": {
+      "start": "2026-11-30",
+      "end": "2026-12-04"
+    },
+    "items": [
+      {
+        "project": "P01",
+        "task": "P01-T06",
+        "progress": 1.0,
+        "status": "완료"
+      },
+      {
+        "project": "P03",
+        "task": "P03-T06",
+        "progress": 0.0,
+        "status": "지연"
       }
     ],
     "issues": []

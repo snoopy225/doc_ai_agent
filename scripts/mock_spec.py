@@ -176,9 +176,14 @@ REPORT_WEEKS = [
     ("W49", date(2026, 11, 30), date(2026, 12, 4)),
 ]
 
-# 개인 주간보고 작성자 (전원 4주 작성, 단 MISSING_REPORTS 제외)
-PERSONAL_REPORTERS = ["E002", "E003", "E004", "E013"]
-MISSING_REPORTS = {("E013", "W47")}
+# 주간보고 제출 대상 (HR 엑셀 '보고대상' 시트로 출력)
+#  - 개인 주간보고: PM을 제외한 전원 (PM은 PM 주간보고로 대신)
+#  - PM 주간보고: 외부 고객 프로젝트 (PM_REPORTS)
+PERSONAL_TARGETS = [f"E{i:03d}" for i in range(1, 17)]
+PERSONAL_REPORTERS = PERSONAL_TARGETS                  # 대상자 전원 작성, 단 MISSING_REPORTS 제외
+MISSING_REPORTS = {("E013", "W47"),                    # 서유나: 한 주 누락
+                   ("E015", "W49"),                    # 권나연: 최근 주 누락
+                   *{("E016", w) for w in ("W46", "W47", "W48", "W49")}}   # 황태민: 대상인데 한 번도 안 냄
 MAIL_STYLE_REPORTERS = {"E002", "E004"}          # 메일 본문을 txt로 저장한 형태
 
 # 일일보고 (마지막 주)

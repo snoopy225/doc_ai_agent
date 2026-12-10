@@ -55,7 +55,7 @@ class Kpi(BaseModel):
     projects_done: int
     people_over: int
     people_under: int
-    submission_rate: float | None       # 최근 주차 주간보고 제출률
+    submission_rate: float | None       # 최근 주차 주간보고 제출률 (제출 대상 기준)
     submission_week: date | None
     avg_planned: float                  # 진행 중 프로젝트 평균
     avg_actual: float
@@ -140,7 +140,7 @@ def _kpi(cfg, base, reports, norm: NormalizedResult, pms: list[ProjectMetric], l
     cur = [l for l in loads if l.month == month]
     weeks = sorted({s.week_end for s in norm.submissions})
     last = weeks[-1] if weeks else None
-    subs = [s for s in norm.submissions if s.week_end == last]
+    subs = [s for s in norm.submissions if s.week_end == last and s.expected]
     return Kpi(
         projects_active=len(active),
         projects_delayed=sum(p.flag == "지연" for p in pms),

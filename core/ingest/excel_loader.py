@@ -13,11 +13,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from core.models import Allocation, Employee, HRData, Project, Task
+from core.models import Allocation, Employee, HRData, Project, ReportTarget, Task
 
 log = logging.getLogger(__name__)
 
-SHEETS = {"employees": "인력", "projects": "프로젝트", "wbs": "WBS", "allocation": "투입계획"}
+SHEETS = {"employees": "인력", "projects": "프로젝트", "wbs": "WBS", "allocation": "투입계획",
+          "targets": "보고대상"}                # 보고대상은 선택 시트 (주차별 주간보고 제출 대상)
+REQUIRED_SHEETS = ("employees", "projects", "wbs", "allocation")
+TARGET_KIND = {"개인주간보고": "personal_weekly", "개인주간": "personal_weekly", "개인": "personal_weekly",
+               "pm주간보고": "pm_weekly", "pm주간": "pm_weekly", "pm": "pm_weekly", "프로젝트": "pm_weekly"}
 
 # 내부 필드명 → 허용하는 헤더 표기
 COLUMNS = {
@@ -29,7 +33,10 @@ COLUMNS = {
             "name": ["태스크명"], "assignee": ["담당자", "담당"], "start": ["시작일"], "end": ["종료일"],
             "weight": ["가중치"]},
     "allocation": {"emp_id": ["사번"], "name": ["이름"], "project_code": ["프로젝트코드", "프로젝트"]},
+    "targets": {"kind": ["보고종류", "보고 종류", "구분"]},
 }
+TARGET_OPTIONAL = {"emp_id": ["사번"], "name": ["이름", "성명"], "project_code": ["프로젝트코드", "프로젝트"],
+                   "start": ["시작일"], "end": ["종료일"], "note": ["비고", "사유"]}
 MONTH_RE = re.compile(r"^(\d{4})[-./](\d{1,2})$")
 BASELINE_RE = re.compile(r"진척률.*?(\d{1,2})\s*[/.월]\s*(\d{1,2})")
 
@@ -90,7 +97,8 @@ def load_hr(path: Path | str, ref_date: date | None = None) -> HRData:
         path = find_latest_excel(path)
     ref_date = ref_date or date.today()
     book = pd.read_excel(path, sheet_name=None)
-    for key, name in SHEETS.items():
+    for key in REQUIRED_SHEETS:
+        name = SHEETS[key]
         if name not in book:
             raise ExcelFormatError(f"'{name}' 시트가 없습니다 ({path.name})")
 
@@ -142,10 +150,41 @@ def load_hr(path: Path | str, ref_date: date | None = None) -> HRData:
                                               project_code=str(r["project_code"]).strip(),
                                               month=month, mm=float(v)))
 
+    targets = (_report_targets(book[SHEETS["targets"]], emp_id_of, {p.code for p in projects})
+               if SHEETS["targets"] in book else None)
+
     _warn_inconsistencies(projects, tasks)
-    log.info("HR 엑셀 로드: %s (인력 %d, 프로젝트 %d, 태스크 %d, 투입 %d칸)",
-             path.name, len(employees), len(projects), len(tasks), len(allocations))
-    return HRData(employees=employees, projects=projects, tasks=tasks, allocations=allocations)
+    log.info("HR 엑셀 로드: %s (인력 %d, 프로젝트 %d, 태스크 %d, 투입 %d칸, 보고대상 %s)",
+             path.name, len(employees), len(projects), len(tasks), len(allocations),
+             f"{len(targets)}행" if targets is not None else "시트 없음 → 투입 기준")
+    return HRData(employees=employees, projects=projects, tasks=tasks, allocations=allocations,
+                  report_targets=targets)
+
+
+def _report_targets(df: pd.DataFrame, emp_id_of, codes: set[str]) -> list[ReportTarget]:
+    """'보고대상' 시트: 보고종류(개인 주간보고 | PM 주간보고) · 사번/이름 · 프로젝트코드 · 시작일 · 종료일 · 비고."""
+    df = _rename(df, "targets")
+    lookup = {_norm(a): f for f, aliases in TARGET_OPTIONAL.items() for a in aliases}
+    df = df.rename(columns={c: lookup[_norm(c)] for c in df.columns if _norm(c) in lookup})
+    sheet = SHEETS["targets"]
+    out = []
+    for i, r in enumerate(df.to_dict("records"), start=2):          # 엑셀 행 번호 (헤더 = 1행)
+        if pd.isna(r.get("kind")):
+            continue
+        kind = TARGET_KIND.get(_norm(r["kind"]).lower())
+        if kind is None:
+            raise ExcelFormatError(f"'{sheet}' {i}행: 보고종류는 '개인 주간보고' 또는 'PM 주간보고'여야 합니다 ({r['kind']})")
+        who = next((r[k] for k in ("emp_id", "name") if k in r and pd.notna(r[k])), None)
+        code = str(r["project_code"]).strip() if pd.notna(r.get("project_code")) else None
+        if kind == "personal_weekly" and who is None:
+            raise ExcelFormatError(f"'{sheet}' {i}행: 개인 주간보고는 사번 또는 이름이 필요합니다")
+        if kind == "pm_weekly" and code not in codes:
+            raise ExcelFormatError(f"'{sheet}' {i}행: PM 주간보고는 프로젝트 시트에 있는 프로젝트코드가 필요합니다 ({code})")
+        out.append(ReportTarget(kind=kind, emp_id=emp_id_of(who) if who is not None else None, project_code=code,
+                                start=_to_date(r["start"]) if pd.notna(r.get("start")) else None,
+                                end=_to_date(r["end"]) if pd.notna(r.get("end")) else None,
+                                note=str(r["note"]) if pd.notna(r.get("note")) else ""))
+    return out
 
 
 def _warn_inconsistencies(projects: list[Project], tasks: list[Task]) -> None:

@@ -58,7 +58,7 @@ def test_saturation_scenarios(hr):
 @pytest.mark.skipif(not EXCEL.exists(), reason="generate_mock_data.py 먼저 실행")
 def test_excel_roundtrip():
     sheets = pd.read_excel(EXCEL, sheet_name=None)
-    assert list(sheets) == ["인력", "프로젝트", "WBS", "투입계획"]
+    assert list(sheets) == ["인력", "프로젝트", "WBS", "투입계획", "보고대상"]
     plan = sheets["투입계획"]
     values = plan[S.PLAN_MONTHS].stack().dropna()
     assert set(values.unique()) <= {0.25, 0.5, 0.75, 1.0}

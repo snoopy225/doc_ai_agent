@@ -238,7 +238,7 @@ def person_status(ctx: Ctx, a: Args) -> ToolResult:
     loads = {l.month: l for l in r.loads if l.emp_id == e.emp_id}
     tasks = [t for t in r.tasks if t.assignee_id == e.emp_id]
     open_tasks = [t for t in tasks if t.flag != "완료"]
-    subs = [s for s in r.normalized.submissions if s.who == e.name]
+    subs = [s for s in r.normalized.submissions if s.who == e.name and s.expected]
     missing = [f"{s.week_start:%m/%d}~{s.week_end:%m/%d}" for s in subs if s.source_file is None]
     issues = sorted((i for i in r.normalized.issues if i.author == e.name), key=lambda i: i.as_of, reverse=True)[:4]
     alert = next((x for x in r.alerts if x.emp_id == e.emp_id), None)
@@ -340,18 +340,23 @@ def report_status(ctx: Ctx, a: Args) -> ToolResult:
     llm = [x.source_file for x in r.reports if x.parser.startswith("llm")]
     rows = []
     for s in subs:
-        rows.append((s.who, f"{s.week_start:%m/%d}~{s.week_end:%m/%d}", "✅" if s.source_file else "❌"))
+        rows.append((s.who, f"{s.week_start:%m/%d}~{s.week_end:%m/%d}",
+                     "❌" if s.source_file is None else ("✅" if s.expected else "✅ 대상 외")))
     table = defaultdict(dict)
     for who, wk, mark in rows:
         table[who][wk] = mark
     data = {"weeks": [f"{a_:%m/%d}~{b:%m/%d}" for a_, b in weeks],
             "latest_week_submission_rate": pct(r.kpi.submission_rate),
+            "target_source": "HR 엑셀 보고대상 시트" if r.hr.report_targets is not None else "투입 기준",
             "missing": [f"{s.who} ({s.week_start:%m/%d}~{s.week_end:%m/%d} 주)" for s in missing],
+            "never_submitted": sorted({s.who for s in subs if s.expected}
+                                      - {s.who for s in subs if s.expected and s.source_file}),
             "documents": len(r.reports), "llm_parsed_documents": llm, "low_confidence_documents":
                 [x.source_file for x in low],
             "daily_reports": sum(x.report_type == ReportType.PERSONAL_DAILY for x in r.reports)}
     lines = [f"**주간보고 제출 현황** ({len(weeks)}주, 최근 주 제출률 {pct(r.kpi.submission_rate)})",
              "- 미제출: " + (", ".join(data["missing"]) or "없음"),
+             *([f"- 한 번도 제출하지 않은 대상: {', '.join(data['never_submitted'])}"] if data["never_submitted"] else []),
              f"- 분석한 보고서 {len(r.reports)}개 (LLM 재처리 {len(llm)}개, 신뢰도 낮음 {len(low)}개)"]
     return ToolResult("report_status", "보고 제출 현황", data, "\n".join(lines),
                       tables=[Table("작성자·프로젝트 × 주차", [{"작성자·프로젝트": k, **v} for k, v in table.items()])])
