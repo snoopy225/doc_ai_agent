@@ -17,7 +17,7 @@ plotly>=5.24
 # --- LLM 프로바이더 (config.yaml에서 선택) ---
 google-genai>=1.0       # Gemini (기본)
 openai>=1.50            # GPT / OpenAI 호환 서버
-anthropic>=0.40         # Claude
+anthropic>=2.19         # Claude
 
 tzdata                 # Windows에서 Gemini 일일 한도 초기화 시각(태평양 시간) 계산용
 

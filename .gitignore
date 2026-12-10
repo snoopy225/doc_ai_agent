@@ -7,3 +7,6 @@ data/processed/*
 !data/processed/.gitkeep
 .streamlit/
 .claude/demo_upload/
+
+*.zip
+*.patch
