@@ -10,6 +10,10 @@
 #   2. 형식 이탈 샘플 8개: 규칙 vs 하이브리드 비교        (규칙 0 / 하이브리드 최대 8)
 #   3. 전체 파이프라인 (하이브리드 파싱 + 페르소나 인사이트) (파싱 약 4 + 페르소나 3)
 # 같은 입력은 캐시를 쓰므로 다시 실행해도 이미 끝난 호출은 비용이 들지 않는다.
+#
+# 결과 파일 (data/processed/llm_test_logs/)
+#   <시각>_llm_test.log   화면 출력 전체
+#   <시각>_summary.md     규칙 vs 하이브리드 비교 + 비용 요약 (발표 자료용)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,6 +23,11 @@ STOP_AT=$(python -c "print(round($BUDGET * 0.8, 2))")      # 예산의 80%를 �
 LOG_DIR="data/processed/llm_test_logs"
 mkdir -p "$LOG_DIR"
 STAMP=$(date +%Y%m%d_%H%M%S)
+
+LOG="$LOG_DIR/${STAMP}_llm_test.log"
+SUMMARY="$LOG_DIR/${STAMP}_summary.md"
+# 이후 모든 출력을 화면과 로그 파일에 동시에 기록 (파일에는 색상 코드 제거)
+exec > >(tee >(sed -u 's/\x1b\[[0-9;]*m//g' >> "$LOG")) 2>&1
 
 if [ -f .venv/Scripts/activate ]; then source .venv/Scripts/activate      # Windows
 elif [ -f .venv/bin/activate ]; then source .venv/bin/activate; fi         # macOS / Linux
@@ -65,52 +74,79 @@ if not cfg.llm.role_available("parsing"):
     sys.exit("\033[31m✗ 파싱 역할 LLM을 쓸 수 없음 (llm.enabled 또는 키 확인)\033[0m")
 PY
 
+python -m compileall -q core scripts views dashboard app.py > /dev/null \
+  || fail "문법 오류가 있는 파이썬 파일이 있습니다 (위 메시지 확인). Python $(python -c 'import platform;print(platform.python_version())')"
+ok "파이썬 문법 검사 통과 (Python $(python -c 'import platform;print(platform.python_version())'))"
+
 [ -d data/eval_messy/reports ] || fail "data/eval_messy/ 가 없습니다. eval-messy-reports.patch를 git am으로 먼저 적용하세요."
 ok "형식 이탈 샘플 $(ls data/eval_messy/reports | wc -l | tr -d ' ')개"
 guard "연결 테스트"
 
 # --- 1. 연결 테스트 -------------------------------------------------------------------
-say "1. 연결 테스트 (짧은 요청 1건)"
-python - <<'PY' 2>&1 | tee "$LOG_DIR/${STAMP}_1_smoke.log"
+say "1. 연결 테스트 (실제 파싱·인사이트 스키마로 짧은 요청 2건)"
+python - <<'PY'
 import sys
 sys.path.insert(0, ".")
 from core.config import load_config
 from core.llm.client import get_client
+from core.parse.llm_parser import RESPONSE_SCHEMA as PARSE_SCHEMA
+from core.persona.engine import RESPONSE_SCHEMA as PERSONA_SCHEMA
 cfg = load_config()
-client = get_client(cfg, "parsing")
-if client is None:
-    sys.exit("\033[31m✗ 파싱 클라이언트를 만들 수 없음 (.env 키 또는 config 확인)\033[0m")
-schema = {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"], "additionalProperties": False}
-try:
-    resp = client.generate_json("JSON으로만 답한다.", '{"ok": true}를 그대로 반환하라.', schema)
-except Exception as e:
-    errs = getattr(client, "last_errors", [])
-    sys.exit(f"\033[31m✗ 호출 실패: {e}\n  {errs}\033[0m")
-print(f"\033[32m✓\033[0m 응답 {resp.data} · 모델 {resp.model} · 입력 {resp.input_tokens} / 출력 {resp.output_tokens} 토큰"
-      + (" (캐시)" if resp.cached else ""))
+checks = [("parsing", PARSE_SCHEMA, "다음 보고서를 스키마에 맞게 추출하라. 항목이 없으면 빈 배열.\n\n[일일보고] 2026.12.03 / 홍길동\n오늘 한 일: 없음"),
+          ("reasoning", PERSONA_SCHEMA, "데이터가 없는 상황이다. 각 목록은 1개 이하로 아주 짧게 채워라.")]
+for role, schema, prompt in checks:
+    client = get_client(cfg, role)
+    if client is None:
+        sys.exit(f"\033[31m✗ {role} 클라이언트를 만들 수 없음 (.env 키 또는 config 확인)\033[0m")
+    try:
+        resp = client.generate_json("스키마에 맞는 JSON으로만 답한다. 아주 짧게.", prompt, schema)
+    except Exception as e:
+        sys.exit(f"\033[31m✗ {role} 호출 실패: {e}\n  {getattr(client, 'last_errors', [])}\033[0m")
+    print(f"\033[32m✓\033[0m {role:9s} 스키마 통과 · {resp.model} · 입력 {resp.input_tokens} / 출력 {resp.output_tokens} 토큰"
+          + (" (캐시)" if resp.cached else ""))
 PY
-[ "${PIPESTATUS[0]}" -eq 0 ] || fail "연결 테스트 실패 — 위 오류(키·크레딧·모델명)를 확인하세요. 이후 단계는 실행하지 않습니다."
+[ $? -eq 0 ] || fail "연결 테스트 실패 — 위 오류(키·크레딧·모델명)를 확인하세요. 이후 단계는 실행하지 않습니다."
 guard "형식 이탈 샘플 비교"
 
 # --- 2. 형식 이탈 샘플: 규칙 vs 하이브리드 ---------------------------------------------
 say "2-1. 형식 이탈 샘플 — 규칙 모드 (비용 0)"
 python scripts/eval_parser.py --mode rule_only --reports data/eval_messy/reports \
-  --truth data/eval_messy/truth.json --show-errors 2>&1 | tee "$LOG_DIR/${STAMP}_2_rule.log"
+  --truth data/eval_messy/truth.json --show-errors 2>&1 | tee "$LOG_DIR/${STAMP}_2_rule.part"
 
 say "2-2. 형식 이탈 샘플 — 하이브리드 모드 (LLM 최대 8건)"
 python scripts/eval_parser.py --mode hybrid --reports data/eval_messy/reports \
-  --truth data/eval_messy/truth.json --show-errors 2>&1 | tee "$LOG_DIR/${STAMP}_2_hybrid.log"
-grep -q "llm:" "$LOG_DIR/${STAMP}_2_hybrid.log" \
-  || printf '\033[33m! 하이브리드 결과에 LLM 처리 문서가 없습니다 — 위 경고 로그(규칙 결과 사용 사유)를 확인하세요.\033[0m\n'
+  --truth data/eval_messy/truth.json --show-errors 2>&1 | tee "$LOG_DIR/${STAMP}_2_hybrid.part"
+grep -q "llm:" "$LOG_DIR/${STAMP}_2_hybrid.part" \
+  || fail "하이브리드 결과에 LLM 처리 문서가 없습니다 — 위 'LLM 실패' 로그를 확인하세요. 파이프라인은 실행하지 않습니다."
 guard "전체 파이프라인"
 
 # --- 3. 전체 파이프라인 ---------------------------------------------------------------
 say "3. 전체 파이프라인 (하이브리드 파싱 + 페르소나 인사이트)"
-python -m core.pipeline --mode hybrid 2>&1 | tee "$LOG_DIR/${STAMP}_3_pipeline.log"
+python -m core.pipeline --mode hybrid || printf '\033[31m✗ 파이프라인 오류 (위 메시지 확인)\033[0m\n'
 
 # --- 요약 -----------------------------------------------------------------------------
 say "비용 요약"
 python scripts/llm_cost.py
+
+# --- 발표용 요약 파일 -------------------------------------------------------------------
+metric() { grep -E "^\s+$2" "$1" | head -1 | sed -E "s/^\s+$2\s+//"; }
+{
+  echo "# 형식 이탈 보고서 8개 — 규칙 vs 하이브리드 ($(date '+%Y-%m-%d %H:%M'))"
+  echo
+  echo "| 지표 | 규칙 모드 | 하이브리드 (Claude) |"
+  echo "|---|---|---|"
+  for m in "태스크 재현율" "태스크 정밀도" "진척률 MAE" "진척률 ±10%p 이내" "상태 일치율" "보고기간 정확도"; do
+    echo "| $m | $(metric "$LOG_DIR/${STAMP}_2_rule.part" "$m") | $(metric "$LOG_DIR/${STAMP}_2_hybrid.part" "$m") |"
+  done
+  echo
+  echo "하이브리드 $(grep -E '사용 파서' "$LOG_DIR/${STAMP}_2_hybrid.part" | sed -E 's/^\s+//')"
+  echo
+  echo '```'
+  python scripts/llm_cost.py
+  echo '```'
+} > "$SUMMARY"
+rm -f "$LOG_DIR/${STAMP}"_*.part
 echo
-echo "로그: $LOG_DIR/${STAMP}_*.log"
+echo "전체 로그: $LOG"
+echo "요약 파일: $SUMMARY"
 echo "대시보드 확인: streamlit run app.py  (챗봇은 질문당 최대 2회 호출되니 예산 주의)"

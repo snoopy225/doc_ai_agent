@@ -215,7 +215,8 @@ def _rule_saturation(result, ctx, persona, due) -> tuple[list, list, list]:
     names = {e.name: e.emp_id for e in result.hr.employees}
     s, r, a = [], [], []
     if over:
-        s.append(f"{_mon(month)} 과부하 {len(over)}명({', '.join(f'{l['name']} {l['total_mm']:g}' for l in over)} M/M), "
+        over_txt = ", ".join(f"{l['name']} {l['total_mm']:g}" for l in over)    # Python 3.11 호환 (중첩 따옴표 X)
+        s.append(f"{_mon(month)} 과부하 {len(over)}명({over_txt} M/M), "
                  f"여유 {len(under)}명입니다.")
     else:
         s.append(f"{_mon(month)} 과부하 인원은 없고, 여유 {len(under)}명입니다.")

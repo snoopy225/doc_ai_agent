@@ -15,6 +15,31 @@ from core.llm.providers.base import LLMError, LLMResponse, Provider, QuotaExceed
 TIMEOUT_SEC = 180
 
 
+def to_claude_schema(node):
+    """공통 스키마 → Claude Structured Outputs가 받는 형태로 변환.
+
+    Claude는 `"type": ["string", "null"]` 같은 타입 배열에 enum을 함께 쓰면 400을 낸다
+    ("Enum value ... does not match declared type"). 타입 배열은 anyOf로 풀고, enum의 None은 null 분기로 옮긴다.
+    """
+    if isinstance(node, list):
+        return [to_claude_schema(x) for x in node]
+    if not isinstance(node, dict):
+        return node
+    node = {k: to_claude_schema(v) for k, v in node.items()}
+    types = node.get("type")
+    if isinstance(types, list) and "null" in types:
+        others = [t for t in types if t != "null"]
+        body = {k: v for k, v in node.items() if k not in ("type", "description")}
+        if "enum" in body:
+            body["enum"] = [v for v in body["enum"] if v is not None]
+        branch = {"type": others[0] if len(others) == 1 else others, **body}
+        out = {"anyOf": [branch, {"type": "null"}]}
+        if "description" in node:
+            out["description"] = node["description"]
+        return out
+    return node
+
+
 class AnthropicProvider(Provider):
     name = "anthropic"
 
@@ -31,7 +56,7 @@ class AnthropicProvider(Provider):
         if system:
             kwargs["system"] = system
         if schema:
-            kwargs["output_config"] = {"format": {"type": "json_schema", "schema": schema}}
+            kwargs["output_config"] = {"format": {"type": "json_schema", "schema": to_claude_schema(schema)}}
 
         try:
             resp = self.client.messages.create(**kwargs)
