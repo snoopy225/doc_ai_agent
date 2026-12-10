@@ -121,3 +121,27 @@ def test_normalize_priority_and_baseline(hr):
     assert normalize(reps, hr, base, "pm").tasks["P01-T05"].actual == 0.9
     t07 = next(t for t in hr.tasks if t.task_id == "P01-T07")
     assert n.tasks["P01-T07"].source == "excel_baseline" and n.tasks["P01-T07"].actual == t07.baseline_progress
+
+
+# --- 형식 이탈 보고서: 읽지 못하면 '실적 없음'으로 단정하지 않고 LLM 재처리 대상이 되어야 함 ------------
+def test_prose_report_is_low_confidence(matcher):
+    text = ("From: 윤시우 <e008@example.com>\nDate: 2026.12.04(금) 18:10\nSubject: 이번주 보고\n\n"
+            "팀장님 이번 주는 공정 수집 API 쪽 일만 했습니다. 재설계는 사실상 끝나서 95% 정도입니다.\n"
+            "고객사 요청으로 실시간 API 일정에 영향이 있을 수 있습니다.\n\n윤시우 드림\n")
+    p = parse_report(raw(text, "주간보고_윤시우_20261204.txt"), matcher)
+    assert not p.items and p.confidence < 0.7
+
+
+def test_unrecognized_heading_bullets_are_low_confidence(matcher):
+    text = ("From: 오건우 <e012@example.com>\nSubject: [주간] 오건우\n\n금주\n- 상담 플랫폼 CRM 연동 API: 15프로 정도\n"
+            "차주\n- 인증부 마무리\n이슈\n- 샌드박스 불안정\n")
+    p = parse_report(raw(text, "주간보고_오건우_20261204.txt"), matcher)
+    assert p.confidence < 0.7
+
+
+def test_empty_week_stays_confident(matcher):
+    text = ("From: 최지우 <e004@example.com>\nSubject: [주간보고] 최지우 2026.11.30 ~ 12.04\n\n"
+            "팀장님, 금주 주간보고 드립니다.\n\n1. 금주 실적\n - 없음\n\n2. 차주 계획\n - 특이사항 없음\n\n"
+            "감사합니다.\n최지우 드림\n")
+    p = parse_report(raw(text, "주간보고_최지우_20261204.txt"), matcher)
+    assert not p.items and p.confidence >= 0.7

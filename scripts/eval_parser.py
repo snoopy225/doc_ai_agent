@@ -1,6 +1,7 @@
 """파서 정확도 평가: 목업 정답(data/mock_truth) 대비 추출 결과 비교.
 
 실행:  .venv\\Scripts\\python scripts\\eval_parser.py [--mode rule_only|hybrid|llm_only] [--show-errors]
+       형식 이탈 샘플 평가: ... --reports data/eval_messy/reports --truth data/eval_messy/truth.json
 결과 파싱 JSON은 data/processed/parsed_<mode>.json 에 저장된다.
 """
 from __future__ import annotations
@@ -25,15 +26,21 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["rule_only", "hybrid", "llm_only"], default="rule_only")
     ap.add_argument("--show-errors", action="store_true")
+    ap.add_argument("--reports", help="평가할 보고서 폴더 (기본: config의 paths.reports)")
+    ap.add_argument("--truth", help="정답 JSON (기본: data/mock_truth/report_truth.json)")
     args = ap.parse_args()
 
     cfg = load_config()
     cfg.llm.mode = args.mode
     hr = load_hr(cfg.paths.hr_excel, cfg.base_date)
-    parsed = parse_reports(load_reports(cfg.paths.reports), hr, cfg)
-    truth = {r["file"]: r for r in json.loads((ROOT / "data/mock_truth/report_truth.json").read_text("utf-8"))}
+    custom = bool(args.reports or args.truth)
+    reports_dir = ROOT / args.reports if args.reports else cfg.paths.reports
+    truth_path = ROOT / (args.truth or "data/mock_truth/report_truth.json")
+    parsed = parse_reports(load_reports(reports_dir), hr, cfg)
+    truth = {r["file"]: r for r in json.loads(truth_path.read_text("utf-8"))}
 
-    out = cfg.paths.processed / f"parsed_{args.mode}.json"
+    out = cfg.paths.processed / (f"parsed_{args.mode}_{Path(args.reports).name}.json" if args.reports
+                                 else f"parsed_{args.mode}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps([p.model_dump(mode="json") for p in parsed], ensure_ascii=False, indent=2),
                    encoding="utf-8")
@@ -93,6 +100,14 @@ def main() -> None:
     for c, f in low:
         print(f"    {c:.2f}  {f}")
 
+    if args.show_errors and errors:
+        print("\n[오류 상세] 파일 | 태스크 | 유형 | 정답 | 추출")
+        for e in errors:
+            print("  ", " | ".join(str(x) for x in e))
+    if custom:                       # 별도 샘플 세트는 문서 단위 평가만 (프로젝트 진행도 정답이 없음)
+        print(f"\n파싱 결과 저장: {out.relative_to(ROOT)}")
+        return
+
     # --- 정규화 후 프로젝트 진행도 vs 정답 -------------------------------------
     norm = normalize(parsed, hr, cfg.base_date, cfg.progress.report_priority)
     task_truth = json.loads((ROOT / "data/mock_truth/task_truth.json").read_text("utf-8"))
@@ -110,11 +125,6 @@ def main() -> None:
     missing = [s for s in norm.submissions if s.source_file is None]
     print(f"  보고 미제출 {len(missing)}건: " + ", ".join(f"{s.who} {s.week_end:%m/%d}" for s in missing))
     print(f"  매칭 실패 항목 {len(norm.unmatched)}건")
-
-    if args.show_errors and errors:
-        print("\n[오류 상세] 파일 | 태스크 | 유형 | 정답 | 추출")
-        for e in errors:
-            print("  ", " | ".join(str(x) for x in e))
     print(f"\n파싱 결과 저장: {out.relative_to(ROOT)}")
 
 

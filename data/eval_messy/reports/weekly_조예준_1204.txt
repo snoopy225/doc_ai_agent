@@ -1,0 +1,11 @@
+Weekly report - 조예준 (Dec 1 ~ Dec 4, 2026)
+
+Done this week
+• Multi-agent architecture design – 95% (최종 리뷰 대기, 송현아 PM 확인 필요)
+• 평가셋 구축은 아직 시작 못 함. 아키텍처 리뷰 끝나는 대로 착수 예정
+
+Next week
+• Data quality agent (공정 수집 API) kickoff
+
+Blocker
+• 아키텍처 리뷰 일정이 잡히지 않음

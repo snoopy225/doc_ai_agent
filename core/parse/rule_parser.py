@@ -94,7 +94,13 @@ def parse_report(raw: RawReport, matcher: Matcher) -> ParsedReport:
         if rtype != ReportType.PM_WEEKLY and len(done_content) > len(items):
             item_conf *= 0.8
     else:
-        item_conf = 0.4 if done_content else 0.9      # 읽지 못한 자유서술 vs 정말로 실적 없음
+        # 읽지 못한 자유서술 vs 정말로 실적 없음.
+        # 섹션 제목을 하나도 못 찾았는데 본문이 있으면(줄글·RE: 메일 등) '실적 없음'으로 단정하지 않는다
+        # 섹션 제목 앞에 글머리 항목이 남아 있어도(인식 못 한 '금주' 같은 제목) 마찬가지
+        no_sections = not (sections.done or sections.plan or sections.issue or sections.summary)
+        body = _body_lines(sections.header)
+        unread_body = (no_sections and len(body) >= 2) or any(BULLET_RE.match(l) for l in body)
+        item_conf = 0.4 if (done_content or unread_body) else 0.9
     doc_conf = round(min(item_conf, period_conf, 1.0 if author_emp else 0.5), 3)
     return ParsedReport(source_file=raw.filename, report_type=rtype, author=author, project=project,
                         period=period, items=items, issues=issues,
@@ -191,6 +197,15 @@ def _section_of(line: str) -> str | None:
 # ---------------------------------------------------------------------------
 def _strip_bullet(line: str) -> str:
     return BULLET_RE.sub("", line).strip()
+
+
+# 메일 헤더·인사말 등 본문이 아닌 줄
+META_LINE_RE = re.compile(r"^(?:From|To|Cc|Date|Subject|제목|작성자?|보고기간|프로젝트\s*기간)\s*[:：]|"
+                          r"^-+\s*Original Message|^(?:감사합니다|.{2,4}\s*드림|팀장님)\W*$", re.I)
+
+
+def _body_lines(lines: list[str]) -> list[str]:
+    return [l for l in lines if not META_LINE_RE.search(l) and not NO_CONTENT.match(_strip_bullet(l))]
 
 
 def parse_progress(text: str) -> tuple[float | None, float]:
