@@ -80,9 +80,9 @@ def test_reports_page_llm_doc_shows_rule_comparison():
 
 @pytest.mark.skipif(not HAS_RESULT, reason="python -m core.pipeline 먼저 실행")
 def test_session_llm_off_limits_insight_options():
-    """사이드바 LLM 끄기(세션 한정) → 인사이트 페이지는 규칙 템플릿만 제공, config.yaml은 그대로."""
+    """사이드바 LLM 끄기(세션 한정) → 인사이트 페이지는 기본 요약만 제공, config.yaml은 그대로."""
     at = AppTest.from_file(str(ROOT / "views/insights.py"), default_timeout=60)
     at.session_state["llm_enabled"] = False
     at.run()
     assert not at.exception
-    assert all(sc.options == ["규칙 템플릿"] for sc in at.segmented_control)
+    assert all(sc.options == ["기본 요약"] for sc in at.segmented_control)

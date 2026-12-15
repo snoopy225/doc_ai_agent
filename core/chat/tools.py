@@ -357,7 +357,7 @@ def report_status(ctx: Ctx, a: Args) -> ToolResult:
     lines = [f"**주간보고 제출 현황** ({len(weeks)}주, 최근 주 제출률 {pct(r.kpi.submission_rate)})",
              "- 미제출: " + (", ".join(data["missing"]) or "없음"),
              *([f"- 한 번도 제출하지 않은 대상: {', '.join(data['never_submitted'])}"] if data["never_submitted"] else []),
-             f"- 분석한 보고서 {len(r.reports)}개 (LLM 재처리 {len(llm)}개, 신뢰도 낮음 {len(low)}개)"]
+             f"- 분석한 보고서 {len(r.reports)}개 (LLM 재처리 {len(llm)}개, 추출 품질 낮음(원문 확인 권장) {len(low)}개)"]
     return ToolResult("report_status", "보고 제출 현황", data, "\n".join(lines),
                       tables=[Table("작성자·프로젝트 × 주차", [{"작성자·프로젝트": k, **v} for k, v in table.items()])])
 

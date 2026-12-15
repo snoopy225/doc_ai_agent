@@ -54,7 +54,7 @@ with right:
             st.markdown(f"- `{t.task_id}` {t.name} — {t.assignee} · 실적 {t.actual:.0%} / 계획 {t.planned:.0%} "
                         f"({slip}) **{STATUS[t.flag][1]} {t.flag}**")
         if len(delayed) > 5:
-            st.caption(f"외 {len(delayed) - 5}건 → 프로젝트 간트에서 확인")
+            st.caption(f"외 {len(delayed) - 5}건 → '프로젝트 일정·진행 간트'에서 확인")
         if not delayed:
             st.caption("없음")
 

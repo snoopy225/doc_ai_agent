@@ -33,7 +33,7 @@ def figure(chart: Chart, r: PipelineResult):
         emps = [e for e in r.hr.employees if e.emp_id in ids]
         allocs = [a for a in r.hr.allocations if a.emp_id in ids
                   and (not p.get("projects") or a.project_code in p["projects"])]
-        return charts.people_gantt(allocs, emps, cmap, pnames, base)
+        return charts.people_gantt(allocs, emps, cmap, pnames, base, r.loads)
     if chart.kind == "saturation_heatmap":
         ids = p.get("emp_ids")
         emps = [e for e in r.hr.employees if not ids or e.emp_id in ids]
@@ -62,8 +62,8 @@ def render_reply(reply: ChatReply, r: PipelineResult, key: str) -> None:
                       + (f"({a.person})" if a.person else "")
                       + (f"[{a.month}]" if a.month else "") for t, a in reply.calls)
     how = ("🟢 " + reply.answer_mode.removeprefix("llm:").split("/", 1)[-1]
-           if reply.answer_mode.startswith("llm") else "⚪ 규칙 템플릿")
-    plan = "LLM 해석" if reply.plan_mode.startswith("llm") else "규칙 해석"
+           if reply.answer_mode.startswith("llm") else "⚪ 기본 답변(AI 미사용)")
+    plan = "AI 질문 해석" if reply.plan_mode.startswith("llm") else "키워드 질문 해석"
     st.caption(f"🔎 {used or '도움말'} · {plan} · 답변 {how}")
     if reply.note:
         st.caption(f"⚠️ {reply.note}")

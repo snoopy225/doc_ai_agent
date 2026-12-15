@@ -21,6 +21,23 @@ ss.setdefault("chat", [])               # [{"role": "user"|"assistant", "text": 
 ss.setdefault("chat_mem", Memory())
 
 
+def _scroll_to_bottom() -> None:
+    """새 질문·답변이 화면 아래에 생기면 자동으로 따라 내려간다 (st.html은 iframe 없이 본문에서 실행)."""
+    ss["_scroll_n"] = ss.get("_scroll_n", 0) + 1          # 매번 다른 내용 → 스크립트 재실행 보장
+    st.html(f"""<script>/* {ss['_scroll_n']} */
+    (function () {{
+      const go = () => {{
+        for (const sel of ['[data-testid="stMain"]', '[data-testid="stAppScrollToBottomContainer"]', 'section.main']) {{
+          const el = document.querySelector(sel);
+          if (el) el.scrollTo({{top: el.scrollHeight, behavior: "smooth"}});
+        }}
+        window.scrollTo({{top: document.body.scrollHeight, behavior: "smooth"}});
+      }};
+      go(); setTimeout(go, 150); setTimeout(go, 600);   // 차트가 늦게 그려져 높이가 늘어나는 경우 대비
+    }})();
+    </script>""", unsafe_allow_javascript=True, width="content")
+
+
 def _pick() -> None:
     ss.pending_q = ss.example_q
     ss.example_q = None
@@ -58,9 +75,11 @@ if question:
                for i in range(0, len(ss.chat) - 1, 2) if ss.chat[i]["role"] == "user"]
     with st.chat_message("user"):
         st.markdown(question)
+    _scroll_to_bottom()
     with st.chat_message("assistant"):
         with st.spinner("분석 결과를 조회하는 중…"):
             reply = answer(question, ctx, cfg, history, ss.chat_mem, client=client, use_llm=client is not None)
         render_reply(reply, r, key=f"m{len(ss.chat) + 1}")
     ss.chat += [{"role": "user", "text": question, "reply": None},
                 {"role": "assistant", "text": reply.text, "reply": reply}]
+    _scroll_to_bottom()

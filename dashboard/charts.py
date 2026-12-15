@@ -90,14 +90,16 @@ def _slip(days: int | None) -> str:
 # ---------------------------------------------------------------------------
 def project_gantt(projects: list[ProjectMetric], tasks: list[TaskMetric], colors: dict[str, str],
                   base: date, show_tasks: bool = True) -> go.Figure:
-    rows = []      # (label, start, end, actual, track_color, fill_color, hover, end_label)
+    """프로젝트·태스크 모두 '상태 색'으로 채운다 (정상=초록, 주의=노랑, 지연=빨강 …).
+    프로젝트 행은 굵은 막대 + 회색 띠 + 상태 라벨로 태스크 행과 구분. colors 인자는 호환용(미사용)."""
+    rows = []      # (label, start, end, actual, track_color, fill_color, hover, end_label, is_project)
     for p in projects:
-        c = colors[p.code]
-        rows.append((f"<b>{p.code} {_short(p.name, 20)}</b>", p.start, p.end, p.actual, _tint(c, 0.25), c,
+        c, icon = STATUS[p.flag]
+        rows.append((f"<b>{icon} {p.code} {_short(p.name, 20)}</b>", p.start, p.end, p.actual, _tint(c, 0.3), c,
                      f"<b>{p.code} {p.name}</b> (PM {p.pm})<br>{p.start} ~ {p.end}<br>"
-                     f"실적 {p.actual:.1%} · 계획 {p.planned:.1%}<br>상태 {STATUS[p.flag][1]} {p.flag} · "
+                     f"실적 {p.actual:.1%} · 계획 {p.planned:.1%}<br>상태 {icon} {p.flag} · "
                      f"일정 편차 {_slip(p.slip_days)}",
-                     f"{p.actual:.0%}"))
+                     f"<b>{icon} {p.flag} {p.actual:.0%}</b>", True))
         if not show_tasks:
             continue
         for t in (t for t in tasks if t.project_code == p.code):
@@ -108,27 +110,37 @@ def project_gantt(projects: list[ProjectMetric], tasks: list[TaskMetric], colors
                          f"실적 {t.actual:.0%} · 계획 {t.planned:.0%} · 상태 {STATUS[t.flag][1]} {t.flag}<br>"
                          f"일정 편차 {_slip(t.slip_days)}<br>출처: {t.source_file or '엑셀 기준값'}"
                          + (f"<br>⚠ 보고 충돌 {t.conflicts}건" if t.conflicts else ""),
-                         f"{t.actual:.0%}" if t.flag in ("지연", "보류", "주의") else ""))
+                         f"{t.actual:.0%}" if t.flag in ("지연", "보류", "주의") else "", False))
     labels = [r[0] for r in rows]
+    widths = [0.78 if r[8] else 0.5 for r in rows]
     fig = go.Figure()
+    # 프로젝트 행 배경 띠 + 프로젝트 묶음 사이 구분선
+    for i, r in enumerate(rows):
+        if not r[8]:
+            continue
+        fig.add_shape(type="rect", xref="paper", x0=0, x1=1, y0=i - 0.5, y1=i + 0.5, layer="below",
+                      fillcolor="#f4f4f4", line_width=0)
+        if i:
+            fig.add_shape(type="line", xref="paper", x0=0, x1=1, y0=i - 0.5, y1=i - 0.5, layer="below",
+                          line=dict(color=AXIS, width=1))
     fig.add_bar(y=labels, base=[_dt(r[1]) for r in rows], x=[_ms(r[1], r[2]) for r in rows], orientation="h",
-                marker=dict(color=[r[4] for r in rows], cornerradius=3), width=0.62, name="계획 기간",
+                marker=dict(color=[r[4] for r in rows], cornerradius=3), width=widths, name="계획 기간",
                 customdata=[r[6] for r in rows], hovertemplate="%{customdata}<extra></extra>",
                 showlegend=False)
     fig.add_bar(y=labels, base=[_dt(r[1]) for r in rows], x=[_ms(r[1], r[2]) * r[3] for r in rows],
-                orientation="h", marker=dict(color=[r[5] for r in rows], cornerradius=3), width=0.62,
+                orientation="h", marker=dict(color=[r[5] for r in rows], cornerradius=3), width=widths,
                 customdata=[r[6] for r in rows], hovertemplate="%{customdata}<extra></extra>",
                 showlegend=False)
-    # 선택적 직접 라벨: 프로젝트 행 + 주의/지연/보류 태스크만
+    # 선택적 직접 라벨: 프로젝트 행(상태+진행도) + 주의/지연/보류 태스크만
     fig.add_scatter(y=labels, x=[_dt(r[2] + timedelta(days=3)) for r in rows], mode="text",
                     text=[r[7] for r in rows], textposition="middle right", hoverinfo="skip",
-                    textfont=dict(size=11, color=INK_2), showlegend=False)
+                    textfont=dict(size=11, color=[INK if r[8] else INK_2 for r in rows]), showlegend=False)
     for flag in ("완료", "정상", "주의", "지연", "보류", "예정"):        # 상태 범례
         fig.add_scatter(x=[None], y=[None], mode="markers", name=f"{STATUS[flag][1]} {flag}",
                         marker=dict(symbol="square", size=11, color=STATUS[flag][0]))
     _base_line(fig, base)
     fig.update_layout(**base_layout(110 + 26 * len(rows), barmode="overlay", bargap=0.3,
-                                    margin=dict(l=10, r=20, t=30, b=70)))
+                                    margin=dict(l=10, r=80, t=30, b=70)))
     fig.update_xaxes(**axis_style(type="date", dtick="M1", tickformat="%y.%m", showgrid=True,
                                   side="top", ticklabelstandoff=4))
     fig.update_yaxes(**axis_style(range=[len(labels) - 0.5, -0.5], showgrid=False, categoryorder="array",
@@ -271,40 +283,101 @@ def _blocks(allocs: list[Allocation]) -> list[tuple[str, str, float]]:
     return out
 
 
+# 인력 간트 합계 행 전용 색: 프로젝트 색(파랑·초록 등)과 겹치지 않게 무채색 + 과부하만 빨강
+TOTAL_FILL = {"미투입": ("#f3f3f3", "#9c9c9c"), "여유": ("#e4e4e4", "#555555"),
+              "적정": ("#8a8a8a", "#ffffff"), "과부하": (SATURATION["과부하"][0], "#ffffff")}
+
+
 def people_gantt(allocations: list[Allocation], employees: list[Employee], colors: dict[str, str],
-                 project_names: dict[str, str], base: date) -> go.Figure:
+                 project_names: dict[str, str], base: date,
+                 loads: list[MonthlyLoad] | None = None) -> go.Figure:
+    """인원마다 [월 합계 행(포화도 색) + 프로젝트별 투입 행], 인원 사이에 구분선.
+    loads가 없으면 합계 행 없이 프로젝트 행만 그린다."""
     by = defaultdict(list)
     for a in allocations:
         by[(a.emp_id, a.project_code)].append(a)
-    labels, starts, lens, mids, fills, texts, tcolors, hovers = [], [], [], [], [], [], [], []
+    load_of = {(l.emp_id, l.month): l for l in loads or []}
+    shown = defaultdict(set)                                 # 인원별 표시 중인 월 (기간 필터 반영)
+    for a in allocations:
+        shown[a.emp_id].add(a.month)
+    labels, starts, lens, mids, fills, texts, tcolors, hovers, widths = ([] for _ in range(9))
+    group_first: list[str] = []                              # 인원별 첫 행 라벨 (구분선 위치)
+    total_rows: list[str] = []
+    display: dict[str, str] = {}
+
+    def add(label, d0, d1, fill, text, tcolor, hover, width):
+        labels.append(label)
+        starts.append(_dt(d0))
+        lens.append(_ms(d0, d1))
+        mids.append(_dt(d0) + (_dt(d1) - _dt(d0)) / 2)
+        fills.append(fill)
+        texts.append(text)
+        tcolors.append(tcolor)
+        hovers.append(hover)
+        widths.append(width)
+
     for e in employees:
-        for code in sorted({p for (eid, p) in by if eid == e.emp_id}):
-            label = f"{e.name} · {code}"
+        codes = sorted({p for (eid, p) in by if eid == e.emp_id})
+        if not codes:
+            continue
+        first = None
+        if loads is not None:
+            months = [m for m in sorted(shown[e.emp_id]) if (e.emp_id, m) in load_of]
+            over = any(load_of[(e.emp_id, m)].level == "과부하" for m in months)
+            first = f"{e.emp_id}|합계"
+            display[first] = f"<b>{e.name}</b> 월 합계" + (" ▲" if over else "")
+            total_rows.append(first)
+            for m in months:
+                l = load_of[(e.emp_id, m)]
+                level = l.level if l.total_mm else "미투입"
+                fill, tcol = TOTAL_FILL[level]
+                detail = "<br>".join(f"  {k}: {v:g}" for k, v in sorted(l.by_project.items()))
+                add(first, _month_start(m), _month_end(m), fill,
+                    f"{SAT_ICON_TXT.get(level, '')}{l.total_mm:g}", tcol,
+                    f"<b>{e.name}</b> ({e.job}) · {m}<br>월 합계 <b>{l.total_mm:g} M/M</b> → {level}<br>{detail}",
+                    0.78)
+        for code in codes:
+            label = f"{e.emp_id}|{code}"                     # 내부 키 (인원마다 고유) ↔ 표시 텍스트 분리
+            display[label] = (f"{e.name} · {code}" if loads is None
+                              else f"└ {code} {_short(project_names.get(code, ''), 10)}")
+            first = first or label
             for s, end, mm in _blocks(by[(e.emp_id, code)]):
                 d0, d1 = _month_start(s), _month_end(end)
-                labels.append(label)
-                starts.append(_dt(d0))
-                lens.append(_ms(d0, d1))
-                mids.append(_dt(d0) + (_dt(d1) - _dt(d0)) / 2)
-                fills.append(colors[code])
-                texts.append(f"{mm:g}")
-                tcolors.append(LABEL_ON.get(colors[code], "#ffffff"))
-                hovers.append(f"<b>{e.name}</b> ({e.job})<br>{code} {project_names.get(code, '')}<br>"
-                              f"{s} ~ {end} · <b>{mm:g} M/M</b>")
-    fig = go.Figure(go.Bar(y=labels, base=starts, x=lens, orientation="h", width=0.7,
-                           marker=dict(color=fills, cornerradius=3, line=dict(width=2, color="#ffffff")),
-                           customdata=hovers, hovertemplate="%{customdata}<extra></extra>", showlegend=False))
+                add(label, d0, d1, colors[code], f"{mm:g}", LABEL_ON.get(colors[code], "#ffffff"),
+                    f"<b>{e.name}</b> ({e.job})<br>{code} {project_names.get(code, '')}<br>"
+                    f"{s} ~ {end} · <b>{mm:g} M/M</b>", 0.6)
+        group_first.append(first)
+
+    order = list(dict.fromkeys(labels))
+    fig = go.Figure()
+    for i, lab in enumerate(order):                          # 합계 행 배경 띠 + 인원 사이 구분선
+        if lab in total_rows:
+            fig.add_shape(type="rect", xref="paper", x0=0, x1=1, y0=i - 0.5, y1=i + 0.5, layer="below",
+                          fillcolor="#f4f4f4", line_width=0)
+        if lab in group_first and i:
+            fig.add_shape(type="line", xref="paper", x0=0, x1=1, y0=i - 0.5, y1=i - 0.5,
+                          line=dict(color=INK_2, width=1.2))
+    fig.add_bar(y=labels, base=starts, x=lens, orientation="h", width=widths,
+                marker=dict(color=fills, cornerradius=3, line=dict(width=2, color="#ffffff")),
+                customdata=hovers, hovertemplate="%{customdata}<extra></extra>", showlegend=False)
     # M/M 라벨은 별도 텍스트 층 (막대 내부 텍스트는 Plotly가 자동 축소·회전시켜 읽기 어려움)
     fig.add_scatter(y=labels, x=mids, mode="text", text=texts, textfont=dict(color=tcolors, size=11),
                     hoverinfo="skip", showlegend=False)
-    for code in sorted(colors):                              # 프로젝트 범례
+    used = sorted({c for (_, c) in by})
+    for code in used:                                        # 프로젝트 범례
         fig.add_scatter(x=[None], y=[None], mode="markers", name=f"{code} {_short(project_names.get(code, ''), 12)}",
                         marker=dict(symbol="square", size=11, color=colors[code]))
+    if loads is not None:                                    # 합계 행 포화도 범례
+        for lv in ("여유", "적정", "과부하"):
+            fig.add_scatter(x=[None], y=[None], mode="markers", name=f"합계: {_sat_legend(lv)}",
+                            marker=dict(symbol="square", size=11, color=TOTAL_FILL[lv][0]))
     _base_line(fig, base)
-    order = list(dict.fromkeys(labels))
     fig.update_layout(**base_layout(120 + 26 * len(order), barmode="overlay", bargap=0.3,
-                                    margin=dict(l=10, r=20, t=30, b=80)))
-    fig.update_xaxes(**axis_style(type="date", dtick="M1", tickformat="%y.%m", side="top", showgrid=True))
-    fig.update_yaxes(**axis_style(range=[len(order) - 0.5, -0.5], showgrid=False, categoryorder="array", categoryarray=order))
+                                    margin=dict(l=10, r=20, t=30, b=100)))
+    # 월 경계 세로 기준선을 진하게 → 같은 달끼리 위아래로 비교하기 쉽게
+    fig.update_xaxes(**axis_style(type="date", dtick="M1", tickformat="%y.%m", side="top", showgrid=True,
+                                  gridcolor=AXIS, gridwidth=1))
+    fig.update_yaxes(**axis_style(range=[len(order) - 0.5, -0.5], showgrid=False, categoryorder="array",
+                                  categoryarray=order, tickvals=order, ticktext=[display[k] for k in order]))
     _legend_below(fig)
     return fig

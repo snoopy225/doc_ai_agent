@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 FOCUS_KEYS: dict[str, str] = {
     "saturation": "인원별 월 M/M 포화도(과부하·여유) 및 향후 3개월 예측",
     "allocation": "과부하 인원 ↔ 같은 직무 여유 인원 재배치 후보, 직무별 가용 M/M",
-    "report_missing": "주간보고 미제출·저신뢰 문서",
+    "report_missing": "주간보고 미제출·원문 확인 권장 문서",
     "schedule": "프로젝트 계획 대비 실적, 지연·보류 태스크",
     "issues": "보고서에 적힌 이슈·요청 사항",
     "conflicts": "개인/PM 보고 진척률 불일치",

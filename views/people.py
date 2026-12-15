@@ -58,6 +58,8 @@ st.plotly_chart(charts.saturation_heatmap(r.loads, employees, months, base_m, pn
 
 # --- 인력 단위 간트 ----------------------------------------------------------------
 st.subheader("인력 단위 간트")
+st.caption("인원마다 **첫 줄(회색 띠) = 월 합계 M/M** — 색으로 포화도 표시(🔴 빨강 ▲ = 1.0 초과 과부하, 진회색 = 적정, "
+           "연회색 ▽ = 여유). 그 아래 └ 줄 = 프로젝트별 투입. 진한 세로선 = 월 경계, 가로선 = 인원 구분.")
 default_people = [a.emp_id for a in now if a.emp_id in emp_ids] or [e.emp_id for e in employees[:5]]
 names = {e.emp_id: f"{e.name} ({e.job})" for e in employees}
 people = st.multiselect("인원 선택", list(names), default=default_people, format_func=names.get,
@@ -66,7 +68,7 @@ if people:
     sel_emp = [e for e in employees if e.emp_id in people]
     allocs = [a for a in r.hr.allocations if a.emp_id in people
               and (span == "전체 계획 기간" or a.month >= base_m)]
-    st.plotly_chart(charts.people_gantt(allocs, sel_emp, cmap, pnames, base), theme=None,
+    st.plotly_chart(charts.people_gantt(allocs, sel_emp, cmap, pnames, base, r.loads), theme=None,
                     config={"displayModeBar": False})
 
 # --- 직무별 가용 M/M --------------------------------------------------------------

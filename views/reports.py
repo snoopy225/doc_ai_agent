@@ -1,4 +1,4 @@
-"""4. 보고서 분석 — 문서별 원문 ↔ 추출 결과 · 파서/신뢰도 · 보고 제출 현황 · 매칭 실패/충돌 · 이슈."""
+"""4. 보고서 분석 — 문서별 원문 ↔ 추출 결과 · 파서/추출 품질 · 보고 제출 현황 · 매칭 실패/충돌 · 이슈."""
 from collections import Counter
 from pathlib import Path
 
@@ -51,7 +51,7 @@ def items_frame(rep: ParsedReport) -> pd.DataFrame:
         "프로젝트": it.project or "?", "태스크": it.task or "매칭 실패",
         "WBS 태스크명": tasks[it.task].name if it.task in tasks else "",
         "보고서 표현": it.task_text, "진척률": it.progress,
-        "상태": it.status.value if it.status else "", "신뢰도": it.confidence,
+        "상태": it.status.value if it.status else "", "추출 품질": it.confidence,
         "차주 계획": it.next_plan or ""} for it in rep.items])
 
 
@@ -77,7 +77,10 @@ def item_diff(rule: ParsedReport, llm: ParsedReport) -> list[dict]:
 # -----------------------------------------------------------------------------
 st.title("보고서 분석")
 st.caption(f"기준일 {r.run.base_date} · 주간·일일·PM 보고서에서 추출한 내용과 원문을 비교합니다. "
-           f"hybrid 모드는 규칙 파서 신뢰도가 {thr:.0%} 미만인 문서만 LLM으로 다시 읽습니다.")
+           f"hybrid 모드는 규칙 파서의 추출 품질이 {thr:.0%} 미만인 문서만 AI(LLM)로 다시 읽습니다.")
+st.info("**추출 품질**은 작성자나 보고 내용을 평가하는 점수가 아닙니다. 시스템이 문서 형식(표·문장)을 얼마나 "
+        "정확히 읽어냈는지 스스로 추정한 값으로, 낮으면 *시스템이 잘못 읽었을 수 있으니 원문을 한 번 확인하라*는 뜻입니다.",
+        icon="ℹ️")
 
 n_llm = sum(rep.parser.startswith("llm") for rep in r.reports)
 ext = Counter(Path(rep.source_file).suffix.lower() for rep in r.reports)
@@ -87,9 +90,9 @@ c = st.columns(5)
 c[0].metric("보고서", f"{len(r.reports)}개", " · ".join(f"{k[1:].upper()} {v}" for k, v in sorted(ext.items())),
             delta_color="off", delta_arrow="off", border=True)
 c[1].metric("LLM 처리 문서", f"{n_llm}개", f"규칙 {len(r.reports) - n_llm}개", delta_color="off", delta_arrow="off",
-            border=True, help="규칙 파서 신뢰도가 낮아 LLM으로 다시 읽은 문서 (LLM이 꺼져 있으면 0)")
-c[2].metric("최종 저신뢰 문서", f"{len(low)}개", f"기준 {thr:.0%} 미만", delta_color="off", delta_arrow="off",
-            border=True, help="LLM 재처리 후에도 신뢰도가 낮은 문서 → 원문 확인 권장")
+            border=True, help="규칙 파서 추출 품질이 낮아 LLM으로 다시 읽은 문서 (LLM이 꺼져 있으면 0)")
+c[2].metric("원문 확인 권장 문서", f"{len(low)}개", f"기준 {thr:.0%} 미만", delta_color="off", delta_arrow="off",
+            border=True, help="AI 재처리 후에도 시스템이 확실히 읽지 못한 문서 → 원문 확인 권장")
 c[3].metric("매칭 실패 항목", f"{len(r.normalized.unmatched)}건", f"보고 충돌 {r.kpi.conflicts}건",
             delta_color="off", delta_arrow="off", border=True, help="WBS 태스크와 연결하지 못했거나 진척률을 못 읽은 항목")
 c[4].metric("주간보고 미제출", f"{len(missing)}건", f"최근 주 제출률 {r.kpi.submission_rate:.0%}"
@@ -103,7 +106,7 @@ with tab_doc:
     f1, f2, f3 = st.columns([2, 1.3, 1], vertical_alignment="bottom")
     types = f1.multiselect("보고서 유형", list(TYPE_LABEL), default=list(TYPE_LABEL), format_func=TYPE_LABEL.get)
     which = f2.segmented_control("파서", ["전체", "규칙", "LLM"], default="전체")
-    only_low = f3.toggle("저신뢰만", help=f"최종 신뢰도 {thr:.0%} 미만 문서만")
+    only_low = f3.toggle("확인 권장만", help=f"추출 품질 {thr:.0%} 미만 문서만")
     docs = [rep for rep in r.reports if rep.report_type in types
             and (which in (None, "전체") or (which == "LLM") == rep.parser.startswith("llm"))
             and (not only_low or rep.confidence < thr)]
@@ -115,10 +118,10 @@ with tab_doc:
         st.dataframe(
             [{"파일": d.source_file, "유형": TYPE_LABEL[d.report_type], "작성자·프로젝트": who(d),
               "기간": f"{d.period.start:%m/%d}~{d.period.end:%m/%d}", "파서": parser_label(d.parser, short=True),
-              "신뢰도": d.confidence, "항목": len(d.items), "이슈·요청": len(d.issues) + len(d.requests)}
+              "추출 품질": d.confidence, "항목": len(d.items), "이슈·요청": len(d.issues) + len(d.requests)}
              for d in docs],
             hide_index=True, height=min(38 + 35 * len(docs), 300),
-            column_config={"신뢰도": PCT, "파일": st.column_config.TextColumn(width="medium")})
+            column_config={"추출 품질": PCT, "파일": st.column_config.TextColumn(width="medium")})
 
         doc = st.selectbox("자세히 볼 문서", docs, format_func=lambda d: f"{d.source_file} · {parser_label(d.parser)}")
         path = cfg.paths.reports / doc.source_file
@@ -138,10 +141,10 @@ with tab_doc:
             if doc.project:
                 meta.append(f"프로젝트 **{doc.project}** {pnames.get(doc.project, '')}")
             meta += [f"기간 {doc.period.start}~{doc.period.end}", parser_label(doc.parser),
-                     f"신뢰도 **{doc.confidence:.0%}**"]
+                     f"추출 품질 **{doc.confidence:.0%}**"]
             st.markdown(" · ".join(meta))
             if doc.items:
-                st.dataframe(items_frame(doc), hide_index=True, column_config={"진척률": PCT, "신뢰도": PCT})
+                st.dataframe(items_frame(doc), hide_index=True, column_config={"진척률": PCT, "추출 품질": PCT})
             else:
                 st.caption("추출된 태스크 항목 없음")
             for label, lines in (("이슈", doc.issues), ("요청", doc.requests)):
@@ -152,9 +155,9 @@ with tab_doc:
 
         if doc.parser.startswith("llm") and path.exists():
             rule = rule_parse(str(path), path.stat().st_mtime, r.hr, str(r.run.generated_at))
-            with st.expander(f"규칙 파서 결과와 비교 — 규칙 신뢰도 {rule.confidence:.0%} → LLM {doc.confidence:.0%}",
+            with st.expander(f"규칙 파서 결과와 비교 — 규칙 추출 품질 {rule.confidence:.0%} → LLM {doc.confidence:.0%}",
                              expanded=True):
-                st.caption("규칙 파서가 자유서술을 충분히 읽지 못해(신뢰도 미달) LLM으로 다시 처리한 문서입니다.")
+                st.caption("규칙 파서가 자유서술을 충분히 읽지 못해(추출 품질 미달) LLM으로 다시 처리한 문서입니다.")
                 st.dataframe([
                     {"항목": "작성자", "규칙": rule.author or "-", "LLM": doc.author or "-"},
                     {"항목": "기간", "규칙": f"{rule.period.start}~{rule.period.end}",
@@ -162,16 +165,16 @@ with tab_doc:
                     {"항목": "태스크 항목 수", "규칙": str(len(rule.items)), "LLM": str(len(doc.items))},
                     {"항목": "이슈·요청 수", "규칙": str(len(rule.issues) + len(rule.requests)),
                      "LLM": str(len(doc.issues) + len(doc.requests))},
-                    {"항목": "문서 신뢰도", "규칙": f"{rule.confidence:.0%}", "LLM": f"{doc.confidence:.0%}"},
+                    {"항목": "문서 추출 품질", "규칙": f"{rule.confidence:.0%}", "LLM": f"{doc.confidence:.0%}"},
                 ], hide_index=True)
                 rows = item_diff(rule, doc)
                 if rows:
                     st.dataframe(rows, hide_index=True, column_config={"규칙": PCT, "LLM": PCT})
                 else:
                     st.caption("두 파서 모두 WBS 태스크 항목이 없다고 판단했습니다 (담당 태스크 없이 지원 업무만 적은 보고 → "
-                               "진행도 계산에서 제외). LLM은 문서 해석을 확인해 신뢰도를 높였습니다.")
+                               "진행도 계산에서 제외). LLM은 문서 해석을 확인해 추출 품질을 높였습니다.")
         elif not doc.parser.startswith("llm"):
-            st.caption(f"⚪ 규칙 파서 신뢰도가 기준({thr:.0%}) 이상이라 LLM 호출 없이 규칙 결과를 사용했습니다 (토큰 0).")
+            st.caption(f"⚪ 규칙 파서 추출 품질이 기준({thr:.0%}) 이상이라 LLM 호출 없이 규칙 결과를 사용했습니다 (토큰 0).")
 
 # --- 2. 제출 현황 ---------------------------------------------------------------------
 with tab_sub:
@@ -221,7 +224,7 @@ with tab_bad:
 
     conflicts = [t for t in r.normalized.tasks.values() if t.conflicts]
     st.markdown(f"##### 개인·PM 보고 충돌 ({len(conflicts)})")
-    rule = {"personal": "개인 보고 우선", "pm": "PM 보고 우선", "latest": "신뢰도 높은 쪽"}[cfg.progress.report_priority]
+    rule = {"personal": "개인 보고 우선", "pm": "PM 보고 우선", "latest": "추출 품질 높은 쪽"}[cfg.progress.report_priority]
     st.caption(f"같은 날짜 보고끼리 진척률이 5%p 이상 다른 태스크입니다. 채택 규칙: **{rule}** "
                f"(config.yaml `progress.report_priority`)")
     if conflicts:
@@ -229,6 +232,34 @@ with tab_bad:
                        "채택 값": t.actual, "채택 출처": t.source_file,
                        "다른 보고": ", ".join(f"{c.source_file} {c.progress:.0%}" for c in t.conflicts)}
                       for t in conflicts], hide_index=True, column_config={"채택 값": PCT})
+
+        # 무엇이 충돌했는지 원문으로 확인: 태스크 하나를 골라 관련 보고서를 나란히 표시
+        st.markdown("###### 🔍 충돌 내용 원문으로 확인")
+        ct = st.selectbox("태스크 선택", conflicts, key="conflict_task",
+                          format_func=lambda t: f"{t.task_id} {tasks[t.task_id].name if t.task_id in tasks else ''}"
+                                                f" — 보고 {len(t.conflicts) + 1}건")
+        by_file = {rep.source_file: rep for rep in r.reports}
+        srcs = [(ct.source_file, ct.actual, True)] + [(c.source_file, c.progress, False) for c in ct.conflicts]
+        cols = st.columns(len(srcs), gap="medium")
+        for col, (fname, prog, adopted) in zip(cols, srcs):
+            rep = by_file.get(fname)
+            with col.container(border=True):
+                st.markdown(f"{'✅ **채택**' if adopted else '↔️ 다른 보고'} · 진척률 **{prog:.0%}**")
+                if rep:
+                    st.caption(f"{TYPE_LABEL[rep.report_type]} · {who(rep)} · "
+                               f"{rep.period.start:%m/%d}~{rep.period.end:%m/%d}  \n{fname}")
+                    for it in (i for i in rep.items if i.task == ct.task_id):
+                        st.markdown(f"보고서 표현: **“{it.task_text}”**"
+                                    + (f"  \n차주 계획: {it.next_plan}" if it.next_plan else ""))
+                else:
+                    st.caption(fname)
+                path = cfg.paths.reports / fname
+                if path.exists():
+                    with st.expander("원문 전체 보기"):
+                        st.code(raw_text(str(path), path.stat().st_mtime), language=None, wrap_lines=True,
+                                height=360)
+                else:
+                    st.caption("원본 파일이 보고서 폴더에 없습니다.")
     else:
         st.caption("없음")
 

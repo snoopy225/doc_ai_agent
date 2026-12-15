@@ -313,7 +313,7 @@ def _rule_report_missing(result, ctx, persona, due) -> tuple[list, list, list]:
         s.append("최근 주간보고 누락은 없습니다.")
     if ctx["low_confidence_docs"]:
         r.append(Risk(target="보고서 품질", severity="낮음",
-                      detail=f"자동 추출 신뢰도가 낮은 문서 {len(ctx['low_confidence_docs'])}건 — 원문 확인 권장"))
+                      detail=f"시스템이 확실히 읽지 못한(추출 품질 낮은) 문서 {len(ctx['low_confidence_docs'])}건 — 원문 확인 권장"))
     return s, r, a
 
 

@@ -150,7 +150,7 @@ def sidebar(result: PipelineResult | None) -> None:
         options, labels = mode_options(cfg.llm.mode)
         st.selectbox("처리 모드", options, format_func=labels.get, index=0, key="llm_mode", disabled=not llm_on,
                      help="default = config.yaml의 llm.mode · 규칙기반 = LLM 없이(토큰 0) · "
-                          "hybrid = 규칙 신뢰도가 낮은 문서만 LLM · LLM만 = 모든 문서를 LLM으로")
+                          "hybrid = 규칙 파서의 추출 품질이 낮은 문서만 LLM · LLM만 = 모든 문서를 LLM으로")
         if st.button("파이프라인 실행", type="primary", width="stretch"):
             run_pipeline()
             st.rerun()

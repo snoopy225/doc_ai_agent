@@ -114,7 +114,7 @@ with tab_hr:
 with tab_rep:
     rep_dir = cfg.paths.reports
     rep_dir.mkdir(parents=True, exist_ok=True)
-    st.caption("개인 주간·일일보고와 PM 주간보고(.txt / .pdf). 업로드하면 규칙 파서로 미리 읽어 유형·작성자·신뢰도를 보여 줍니다.")
+    st.caption("개인 주간·일일보고와 PM 주간보고(.txt / .pdf). 업로드하면 규칙 파서로 미리 읽어 유형·작성자·추출 품질을 보여 줍니다.")
     ups = st.file_uploader("보고서 업로드 (여러 개 선택 가능)", type=[e[1:] for e in sorted(SUPPORTED)],
                            accept_multiple_files=True, key=f"up_rep_{ss.upload_round}")
     if ups:
@@ -138,16 +138,16 @@ with tab_rep:
                         row.update({"유형": TYPE_LABEL[p.report_type],
                                     "작성자·프로젝트": p.project if p.report_type == ReportType.PM_WEEKLY else p.author,
                                     "기간": f"{p.period.start:%m/%d}~{p.period.end:%m/%d}", "항목": len(p.items),
-                                    "규칙 신뢰도": p.confidence,
+                                    "규칙 추출 품질": p.confidence,
                                     "처리 예상": "hybrid면 LLM 재처리" if p.confidence < thr else "규칙으로 충분"})
                     ok.append(u)
                 except Exception as e:
                     row.update({"상태": "❌ 오류", "처리 예상": str(e)[:80]})
                 rows.append(row)
         st.dataframe(rows, hide_index=True, column_config={
-            "규칙 신뢰도": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1)})
+            "규칙 추출 품질": st.column_config.ProgressColumn(format="percent", min_value=0, max_value=1)})
         if matcher is None:
-            st.caption("HR 엑셀이 없어 유형·신뢰도 미리보기는 생략했습니다.")
+            st.caption("HR 엑셀이 없어 유형·추출 품질 미리보기는 생략했습니다.")
         if st.button(f"{len(ok)}개 저장", type="primary", disabled=not ok, key="save_rep"):
             for u in ok:
                 (rep_dir / safe_name(u.name)).write_bytes(u.getvalue())
